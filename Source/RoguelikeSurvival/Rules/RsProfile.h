@@ -41,6 +41,8 @@ public:
 	std::map<std::string, double> counters;
 	std::vector<World> customWorlds;
 	std::string selectedHero, selectedWorld;
+	/** Réglages de volume, de 0 à 1. */
+	float musicVolume = .65f, soundVolume = .85f;
 
 	/** Complète le profil avec le contenu de base (nouvelle partie, ou contenu ajouté depuis). */
 	void Prepare(const Content& content);

@@ -73,8 +73,17 @@ void Battle::AddWeapon(const Weapon& w)
 	RunWeapon r;
 	r.def = &w;
 	r.unique = weapons.empty();
+	r.sound = SoundOf(w);
 	r.timer = .4f;
 	weapons.push_back(r);
+}
+
+std::vector<SoundCue> Battle::TakeSounds()
+{
+	std::vector<SoundCue> out;
+	for (size_t i = 0; i < noise.size(); ++i) if (noise[i] > 0) out.push_back({static_cast<Sfx>(i), noise[i]});
+	noise.fill(0);
+	return out;
 }
 
 void Battle::OfferChoices()
@@ -275,6 +284,7 @@ void Battle::TickHero(float dt, const BattleInput& input)
 	hero.dash = std::max(0.f, hero.dash - dt);
 	if (input.dash && hero.dashCooldown <= 0)
 	{
+		Noise(Sfx::Dash, .8f);
 		hero.dash = .2f;
 		hero.dashCooldown = 2.f;
 		hero.invulnerable = std::max(hero.invulnerable, .3f);
@@ -379,6 +389,7 @@ void Battle::TickEnemies(float dt)
 					speed = 0;
 					if ((e.windup -= dt) <= 0)
 					{
+						Noise(Sfx::Blast, .7f);
 						AddFx(FxKind::Blast, e.pos, e.pos, 190, 0, 0, .35f, 0xff7a2a);
 						if (distance < 190 + kHeroRadius) HurtHero(e.damage, nullptr);
 						if (phase != Phase::Fighting) return;
@@ -484,6 +495,7 @@ void Battle::TickBoss(Enemy& e, float dt, Vec2 to, float distance)
 
 void Battle::EnemyShot(const Enemy& e, float angle, float speed)
 {
+	Noise(Sfx::EnemyShot, .5f);
 	Projectile p;
 	p.id = nextId++;
 	p.pos = p.origin = e.pos + Vec2::FromAngle(angle) * e.radius;
@@ -539,6 +551,7 @@ void Battle::TickWeapons(float dt)
 				{
 					if (e.dead || e.orbitCooldown[i] > 0 || (e.pos - at).Len() > size + e.radius) continue;
 					e.orbitCooldown[i] = w.p[Param::Cooldown] / (1.f + stats[Stat::AttackSpeed]);
+					Noise(w.sound, w.unique ? .5f : .35f);
 					Hit(e, static_cast<int>(i), 1, false);
 				}
 			}
@@ -564,6 +577,7 @@ void Battle::Fire(int index)
 	w.timer = p[Param::Cooldown] / (1.f + stats[Stat::AttackSpeed]);
 	const Vec2 at = target >= 0 ? enemies[static_cast<size_t>(target)].pos : hero.pos;
 	const float angle = (at - hero.pos).Angle();
+	Noise(w.sound, w.unique ? .75f : .5f);
 	if (w.unique) hero.swing = .25f;
 
 	switch (pattern)
@@ -720,6 +734,7 @@ void Battle::Hit(Enemy& e, int index, float scale, bool secondary)
 	if (p[Param::Splash] > 0)
 	{
 		const float radius = p[Param::Splash] * AreaScale();
+		Noise(Sfx::Blast, .3f);
 		AddFx(FxKind::Blast, at, at, radius, 0, 0, .28f, w.Color());
 		HitArea(at, radius, index, scale * .6f, true, id);
 	}
@@ -735,6 +750,7 @@ void Battle::Hurt(Enemy& e, float amount, int weapon, bool crit, bool silent)
 	if (!silent)
 	{
 		e.flash = .09f;
+		Noise(crit ? Sfx::Crit : Sfx::Hit, crit ? .5f : .35f);
 		if (texts.size() < 60) texts.push_back({e.pos, static_cast<int>(std::ceil(amount)), crit, false, 0});
 	}
 	if (e.hp <= 0) Kill(e, weapon);
@@ -765,6 +781,7 @@ void Battle::Kill(Enemy& e, int weapon)
 	e.dead = true;
 	const Monster& m = *e.def;
 	const bool boss = m.IsBoss();
+	Noise(boss ? Sfx::BossKill : Sfx::Kill, boss ? 1.f : .5f);
 	++summary.kills;
 	summary.bosses += boss;
 	AddFx(FxKind::Puff, e.pos, e.pos, e.radius * 1.3f, 0, 0, .35f, m.color1);
@@ -808,10 +825,11 @@ void Battle::Kill(Enemy& e, int weapon)
 void Battle::Collect(const Pickup& p)
 {
 	const double gold = std::ceil(static_cast<double>(static_cast<float>(p.gold) * (1.f + stats[Stat::Gold])));
-	if (gold > 0) { profile.AddGold(gold); summary.gold += gold; }
+	if (gold > 0) { profile.AddGold(gold); summary.gold += gold; Noise(Sfx::Coin, .5f); }
 	if (!p.resource || p.count <= 0) return;
 	profile.AddResource(*p.resource, p.count);
 	summary.resources[p.resource->id] += p.count;
+	if (p.resource->rarity > 0) Noise(p.resource->rarity == 2 ? Sfx::Rare : Sfx::Loot, p.resource->rarity == 2 ? 1.f : .7f);
 	Emit(EventKind::Loot, p.resource->id, p.count);
 }
 
@@ -908,6 +926,7 @@ void Battle::TickFields(float dt)
 	Remove(strikes, [](const Strike& s) { return s.delay <= 0; });
 	for (const Strike& s : landing)
 	{
+		Noise(Sfx::Blast, s.weapon >= 0 ? .55f : .8f);
 		AddFx(FxKind::Blast, s.pos, s.pos, s.radius, 0, 0, .35f, s.weapon >= 0 ? weapons[static_cast<size_t>(s.weapon)].Color() : 0xff3a3au);
 		if (s.weapon >= 0) HitArea(s.pos, s.radius, s.weapon, 1, false);
 		else if ((hero.pos - s.pos).Len() < s.radius + kHeroRadius * .5f) HurtHero(s.damage, nullptr);
@@ -920,6 +939,7 @@ void Battle::TickFields(float dt)
 		for (const Enemy& e : enemies) triggered = triggered || (!e.dead && (e.pos - t.pos).Len() < 45 + e.radius);
 		if (!triggered) continue;
 		t.life = 0;
+		Noise(Sfx::Blast, .5f);
 		AddFx(FxKind::Blast, t.pos, t.pos, t.radius, 0, 0, .3f, weapons[static_cast<size_t>(t.weapon)].Color());
 		HitArea(t.pos, t.radius, t.weapon, 1, false);
 	}
@@ -943,6 +963,7 @@ void Battle::TickAllies(float dt)
 			a.turret = turret;
 			a.pos = hero.pos + Vec2::FromAngle(rng.Range(0, 2 * kPi)) * rng.Range(90, 190);
 			a.life = turret ? w.p[Param::Duration] * DurationScale() * rng.Range(.85f, 1.15f) : 1.f;
+			Noise(w.sound, .5f);
 			AddFx(FxKind::Puff, a.pos, a.pos, 60, 0, 0, .3f, w.Color());
 			allies.push_back(a);
 		}
@@ -960,6 +981,7 @@ void Battle::TickAllies(float dt)
 			a.dir = (enemies[static_cast<size_t>(t)].pos - a.pos).Norm();
 			if (a.timer > 0) continue;
 			a.timer = w.p[Param::Cooldown] / (1.f + stats[Stat::AttackSpeed]);
+			Noise(w.sound, .4f);
 			Shoot(a.weapon, a.pos + a.dir * 40.f, a.dir.Angle(), false);
 			continue;
 		}
@@ -971,6 +993,7 @@ void Battle::TickAllies(float dt)
 		if (d.Len() > stop) { a.dir = d.Norm(); a.pos += a.dir * std::min(d.Len() - stop, w.p[Param::Speed] * dt); }
 		if (t < 0 || a.timer > 0 || d.Len() > stop + w.p[Param::Radius]) continue;
 		a.timer = w.p[Param::Cooldown] / (1.f + stats[Stat::AttackSpeed]);
+		Noise(Sfx::Swing, .35f);
 		AddFx(FxKind::Arc, a.pos, a.pos, w.p[Param::Radius] + 30, a.dir.Angle(), 1.8f, .16f, w.Color());
 		Hit(enemies[static_cast<size_t>(t)], a.weapon, 1, false);
 	}

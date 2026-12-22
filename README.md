@@ -47,6 +47,7 @@ Les attaques sont automatiques. Un clavier à l'écran permet de nommer mondes e
 - **En partie** : jusqu'à 4 armes ou sorts communs en plus de l'arme unique, choisis entre les vagues. Des bénédictions, valables pour la partie, complètent les choix.
 - **Boutique** : 30 accessoires (tête, dos, bijou), visibles sur le héros.
 - **Mode créatif** : mondes illimités, pose libre des décors du jeu, 5 monstres et 3 boss maximum. On choisit les ressources, mais chaque emplacement n'accepte que sa rareté, ce qui garde les taux fixes. Ces mondes rapportent expérience, or et ressources, sans compter pour les déblocages.
+- **Sons et musiques** : 13 morceaux (un par monde, un pour les boss, le menu et le mode créatif) et 42 bruitages. Volumes réglables dans *Options* et dans la pause.
 
 Seuls Aldric, son premier skin (comme celui de chaque héros) et la Forêt d'Émeraude sont offerts. Toutes les autres conditions sont affichées en jeu avec leur progression.
 
@@ -55,12 +56,14 @@ Seuls Aldric, son premier skin (comme celui de chaque héros) et la Forêt d'Ém
 | Dossier | Rôle |
 |---|---|
 | `Content/Data/*.json` | Tout le contenu : héros, armes, mondes, ressources, accessoires, textes. Modifiable sans recompiler. |
-| `Source/RoguelikeSurvival/Rules` | Règles, combat, progression, sauvegarde, modèles low poly, icônes, écrans et navigation, en C++ standard sans dépendance à Unreal. |
+| `Source/RoguelikeSurvival/Rules` | Règles, combat, progression, sauvegarde, modèles low poly, icônes, sons, écrans et navigation, en C++ standard sans dépendance à Unreal. |
 | `Source/RoguelikeSurvival/Game` | Couche Unreal : affichage 3D, caméra, manette, clavier, souris, sauvegarde sur disque. |
 | `Source/RoguelikeSurvival/UI` | Dessin de l'interface avec Slate. |
 | `Tests` | Tests des règles et de l'interface, simulateur d'équilibrage, aperçus. |
 
 Chaque icône est rendue pendant le jeu à partir du modèle 3D de l'objet (`RsIcons`) : ajouter une arme, une ressource ou un monstre dans les données suffit pour avoir son image partout.
+
+Sons et musiques sont aussi calculés par le code (`RsAudio`), sans fichier audio. Les partitions y sont écrites en toutes lettres (tempo, gamme, instruments, accords, mélodie) et se modifient facilement. Un morceau demande quelques secondes de calcul en tâche de fond : à chaque lancement, la musique du menu arrive donc un peu après l'image.
 
 Les données sont contrôlées au chargement (nombre de héros, unicité des ressources, coûts, conditions...). Les erreurs apparaissent dans l'*Output Log*, catégorie `LogSurvival`.
 

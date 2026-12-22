@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "RsAudio.h"
 #include "RsProfile.h"
 
 namespace rs
@@ -15,6 +16,7 @@ struct RunWeapon
 	ParamBlock p;
 	int evolution = 0;
 	bool unique = false;
+	Sfx sound = Sfx::Swing;
 	float timer = 0, spin = 0;
 	int kills = 0;
 	double damage = 0;
@@ -79,6 +81,8 @@ public:
 	void RefreshStats();
 	void Abandon();
 	std::vector<BattleEvent> TakeEvents();
+	/** Bruits produits depuis le dernier appel, au plus un de chaque sorte. */
+	std::vector<SoundCue> TakeSounds();
 
 	const Content& content;
 	Profile& profile;
@@ -122,8 +126,10 @@ private:
 	std::vector<Enemy> newEnemies;
 	std::vector<Projectile> newProjectiles;
 	std::vector<BattleEvent> events;
+	std::array<float, static_cast<size_t>(Sfx::Count)> noise{}; // volume de chaque son à jouer
 
 	void Emit(EventKind k, const std::string& name = {}, int value = 0) { events.push_back({k, name, value}); }
+	void Noise(Sfx s, float volume) { float& v = noise[static_cast<size_t>(s)]; v = std::max(v, volume); }
 	void OfferChoices();
 	void StartWave();
 	void FinishWave();

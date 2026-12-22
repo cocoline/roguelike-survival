@@ -17,6 +17,7 @@ struct Player
 	ui::Device device = ui::Device::Pad;
 	float W = 1920;
 	int saves = 0;
+	std::set<Sfx> heard;
 	std::map<std::string, std::set<std::string>> back;
 
 	explicit Player(bool rich = false, ui::Device d = ui::Device::Pad) : device(d)
@@ -34,8 +35,9 @@ struct Player
 		game->save = [this] { ++saves; };
 		Wait();
 	}
-	void Frame(GameInput in = {}) { in.ui.device = device; game->Frame(in, 1.f / 60, W, 1080); }
+	void Frame(GameInput in = {}) { in.ui.device = device; game->Frame(in, 1.f / 60, W, 1080); for (const SoundCue& c : game->sounds) heard.insert(c.sound); }
 	void Wait(int frames = 2) { for (int i = 0; i < frames; ++i) Frame(); }
+	bool Heard(Sfx s) const { return std::any_of(game->sounds.begin(), game->sounds.end(), [s](const SoundCue& c) { return c.sound == s; }); }
 	void Press(Button b) { GameInput in; in.ui.pressed[static_cast<size_t>(b)] = true; in.dash = b == Button::A; Frame(in); Wait(); }
 	void Nav(Vec2 d) { GameInput in; in.ui.nav = d; Frame(in); Wait(); }
 	void Click(const std::string& id)
@@ -131,6 +133,7 @@ static void EverythingIsReachableWithAPad()
 			p.W = width;
 			const auto open = [&](Screen s, const char* name) { p.game->Open(s); Check(p, name); };
 			Check(p, "accueil");
+			open(Screen::Options, "options");
 			open(Screen::Play, "jouer");
 			open(Screen::Heroes, "héros");
 			for (const char* tab : {"skins", "accessoires", "compétences"}) { p.Press(Button::RB); Check(p, tab); }
@@ -349,12 +352,72 @@ static void EveryObjectHasAnIcon()
 }
 
 /** Sans argument, tout est vérifié ; avec un numéro, seulement cette partie (pour les lancer en parallèle). */
+/** Chaque geste s'entend, la musique suit l'écran, et les volumes se règlent à la manette. */
+static void MenusAndMusicRespond()
+{
+	Player p;
+	Game& g = *p.game;
+	const auto button = [](Button b) { GameInput in; in.ui.pressed[static_cast<size_t>(b)] = true; return in; };
+	const auto nav = [](float x, float y) { GameInput in; in.ui.nav = {x, y}; return in; };
+	p.Wait(10);
+	EXPECT(g.sounds.empty() && g.Music()[0] == "menu" && g.Music()[1] == "foret");
+	p.Frame(nav(0, 1));
+	EXPECT(p.Heard(Sfx::Move));
+	p.Wait();
+	EXPECT(p.Go("menu_gear"));
+	p.Frame(button(Button::A));
+	EXPECT(p.Heard(Sfx::Click) && g.Current() == Screen::Options);
+	p.Wait();
+	EXPECT(p.Go("volume_effets"));
+	const float before = p.profile.soundVolume;
+	p.Frame(nav(-1, 0));
+	EXPECT(p.Heard(Sfx::Coin) && p.profile.soundVolume < before);
+	for (int i = 0; i < 300; ++i) p.Frame(nav(-1, 0));
+	EXPECT(p.profile.soundVolume == 0 && p.profile.musicVolume == Profile().musicVolume);
+	for (int i = 0; i < 300; ++i) p.Frame(nav(1, 0));
+	EXPECT(p.profile.soundVolume == 1);
+	p.Wait();
+	const int saves = p.saves;
+	p.Frame(button(Button::B));
+	EXPECT(p.Heard(Sfx::Back) && g.Current() == Screen::Home && p.saves > saves);
+	g.Open(Screen::Shop);
+	p.Wait(4);
+	p.Frame(button(Button::A));
+	EXPECT(p.Heard(Sfx::Denied) && !p.Heard(Sfx::Click)); // pas d'or
+	p.profile.gold = 1e6;
+	p.Wait();
+	p.Frame(button(Button::A));
+	EXPECT(p.Heard(Sfx::Buy));
+	g.Open(Screen::Creative);
+	EXPECT(g.Music()[0] == "creative");
+	g.StartBattle();
+	p.Wait(4);
+	EXPECT(g.Music()[0] == "foret" && g.Music()[1] == "boss" && g.MusicLevel() < 1);
+	p.heard.clear();
+	bool boss = false;
+	for (int i = 0; i < 60 * 900 && g.CurrentBattle()->wave < 6; ++i)
+	{
+		const Battle& b = *g.CurrentBattle();
+		const_cast<Battle&>(b).hero.hp = b.hero.maxHp;
+		if (b.phase == Phase::Choosing) { p.Press(Button::A); continue; }
+		if (b.phase == Phase::Merchant) { p.Press(Button::Y); continue; }
+		GameInput in;
+		in.move = Bot(b).move;
+		p.Frame(in);
+		boss |= g.Music()[0] == "boss" && b.wave == 5;
+		if (b.phase == Phase::Fighting) EXPECT((g.Music()[0] == "boss") == (b.wave == 5));
+	}
+	EXPECT(boss);
+	for (const Sfx s : {Sfx::Hit, Sfx::Kill, Sfx::BossSpawn, Sfx::BossKill, Sfx::WaveStart, Sfx::WaveClear, Sfx::LevelUp, Sfx::WeaponUp, Sfx::Coin}) if (!p.heard.count(s)) { ++failures; std::printf("ECHEC : son %d jamais joué\n", static_cast<int>(s)); }
+}
+
 int main(int argc, char** argv)
 {
 	content.Load(ReadData);
 	struct { const char* name; void (*run)(); } tests[] = {
 		{"chaque objet a son image", EveryObjectHasAnIcon}, {"tout est accessible à la manette", EverythingIsReachableWithAPad},
-		{"une partie entière à la manette", AWholeRunWithAPad}, {"mode créatif à la manette", BuildingAWorldWithAPad}, {"clavier et souris", KeyboardAndMouseStillWork}};
+		{"une partie entière à la manette", AWholeRunWithAPad}, {"mode créatif à la manette", BuildingAWorldWithAPad}, {"clavier et souris", KeyboardAndMouseStillWork},
+		{"sons des menus et musiques", MenusAndMusicRespond}};
 	int index = 0;
 	for (const auto& t : tests)
 	{

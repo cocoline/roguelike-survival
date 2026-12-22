@@ -1,6 +1,7 @@
 ﻿#include "Game/SurvivalPlayerController.h"
 
 #include "Async/Async.h"
+#include "Components/AudioComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
@@ -9,7 +10,9 @@
 #include "Game/SurvivalGameInstance.h"
 #include "Game/SurvivalPawn.h"
 #include "InputCoreTypes.h"
+#include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Sound/SoundWaveProcedural.h"
 #include "TextureResource.h"
 #include "UI/SurvivalUI.h"
 
@@ -17,6 +20,8 @@ namespace SurvivalInput
 {
 	constexpr float StickDeadZone = 0.25f;
 	constexpr size_t IconsPerBatch = 12;
+	/** Un morceau occupe une quinzaine de mégaoctets. */
+	constexpr size_t TracksKept = 4;
 
 	UTexture2D* MakeTexture(const rs::Image& Image)
 	{
@@ -59,6 +64,8 @@ void ASurvivalPlayerController::BeginPlay()
 	Core->save = [this] { Instance->SaveProfile(); };
 	Core->ui.measure = &SSurvivalUI::Measure;
 
+	StartAudio();
+
 	FInputModeGameAndUI Mode;
 	Mode.SetHideCursorDuringCapture(false);
 	Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
@@ -75,6 +82,10 @@ void ASurvivalPlayerController::BeginPlay()
 
 void ASurvivalPlayerController::EndPlay(const EEndPlayReason::Type Reason)
 {
+	if (Speaker)
+	{
+		Speaker->Stop();
+	}
 	if (IconTask.IsValid())
 	{
 		IconTask.Wait();
@@ -254,6 +265,7 @@ void ASurvivalPlayerController::PlayerTick(float DeltaTime)
 	}
 	ReceiveIcons();
 	RequestIcons(Scale);
+	UpdateAudio();
 
 	if (Core->quit)
 	{
@@ -339,4 +351,78 @@ void ASurvivalPlayerController::RequestIcons(float Scale)
 		}
 		return Images;
 	});
+}
+
+void ASurvivalPlayerController::StartAudio()
+{
+	Mixer = std::make_shared<rs::Mixer>();
+	SoundStream = NewObject<USoundWaveProcedural>(this);
+	SoundStream->SetSampleRate(rs::kSampleRate);
+	SoundStream->NumChannels = 2;
+	SoundStream->Duration = INDEFINITELY_LOOPING_DURATION;
+	SoundStream->bLooping = false;
+	SoundStream->VirtualizationMode = EVirtualizationMode::PlayWhenSilent;
+	// Appelé par le fil audio dès qu'il manque des échantillons ; seul le mélangeur, protégé, est touché.
+	SoundStream->OnSoundWaveProceduralUnderflow.BindLambda([Source = Mixer](USoundWaveProcedural* Wave, int32 SamplesNeeded)
+	{
+		const size_t Frames = static_cast<size_t>(FMath::Max(SamplesNeeded, 512) + 1) / 2;
+		std::vector<int16_t> Samples(Frames * 2);
+		Source->Mix(Samples.data(), Frames);
+		Wave->QueueAudio(reinterpret_cast<const uint8*>(Samples.data()), static_cast<int32>(Samples.size() * sizeof(int16_t)));
+	});
+	// Peut rester nul sur une machine sans sortie audio : le jeu continue alors en silence.
+	Speaker = UGameplayStatics::CreateSound2D(this, SoundStream, 1.f, 1.f, 0.f, nullptr, false, false);
+	if (Speaker)
+	{
+		Speaker->bIsUISound = true;
+		Speaker->Play();
+		BankTask = Async(EAsyncExecution::ThreadPool, [] { return rs::MakeSoundBank(); });
+	}
+}
+
+void ASurvivalPlayerController::UpdateAudio()
+{
+	if (!Speaker)
+	{
+		return;
+	}
+	if (BankTask.IsValid() && BankTask.IsReady())
+	{
+		Mixer->SetBank(BankTask.Get());
+		BankTask = TFuture<std::shared_ptr<const rs::SoundBank>>();
+	}
+	if (TrackTask.IsValid() && TrackTask.IsReady())
+	{
+		const std::shared_ptr<const rs::Track> Track = TrackTask.Get();
+		TrackTask = TFuture<std::shared_ptr<const rs::Track>>();
+		Tracks[Track->key] = Track;
+	}
+
+	// Tant que le morceau voulu n'est pas prêt, le précédent continue.
+	const std::array<std::string, 2> Wanted = Core->Music();
+	const auto Ready = Tracks.find(Wanted[0]);
+	if (PlayingTrack != Wanted[0] && Ready != Tracks.end())
+	{
+		PlayingTrack = Wanted[0];
+		Mixer->SetTrack(Ready->second);
+	}
+	for (const std::string& Key : Wanted)
+	{
+		if (TrackTask.IsValid() || Tracks.count(Key) > 0)
+		{
+			continue;
+		}
+		for (auto It = Tracks.begin(); It != Tracks.end() && Tracks.size() >= SurvivalInput::TracksKept;)
+		{
+			const bool bNeeded = It->first == PlayingTrack || It->first == Wanted[0] || It->first == Wanted[1];
+			It = bNeeded ? std::next(It) : Tracks.erase(It);
+		}
+		TrackTask = Async(EAsyncExecution::ThreadPool, [Key] { return rs::Compose(Key); });
+	}
+
+	Mixer->SetVolumes(Instance->PlayerProfile.musicVolume, Instance->PlayerProfile.soundVolume, Core->MusicLevel());
+	for (const rs::SoundCue& Cue : Core->sounds)
+	{
+		Mixer->Play(Cue);
+	}
 }

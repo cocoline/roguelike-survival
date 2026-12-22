@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Async/Future.h"
 #include "GameFramework/PlayerController.h"
+#include "Rules/RsAudio.h"
 #include "Rules/RsGame.h"
 #include "Styling/SlateBrush.h"
 #include "Templates/SharedPointer.h"
@@ -10,13 +11,15 @@
 #include "SurvivalPlayerController.generated.h"
 
 class ALowPolyStage;
+class UAudioComponent;
+class USoundWaveProcedural;
 class SSurvivalUI;
 class USurvivalGameInstance;
 class UTexture2D;
 
 /**
  * Relie rs::Game au moteur : lit manette, clavier et souris, avance le jeu, affiche sa scène 3D et transforme
- * ses icônes (rendues en tâche de fond à partir des modèles 3D) en textures.
+ * ses icônes (rendues en tâche de fond à partir des modèles 3D) en textures. Diffuse aussi le flux sonore du mélangeur.
  */
 UCLASS()
 class ROGUELIKESURVIVAL_API ASurvivalPlayerController : public APlayerController
@@ -50,6 +53,11 @@ private:
 	UPROPERTY()
 	TArray<TObjectPtr<UTexture2D>> IconTextures;
 
+	UPROPERTY()
+	TObjectPtr<USoundWaveProcedural> SoundStream;
+	UPROPERTY()
+	TObjectPtr<UAudioComponent> Speaker;
+
 	TSharedPtr<SSurvivalUI> UI;
 	TUniquePtr<rs::Game> Core;
 	/** Utilisé par une seule tâche de fond à la fois. */
@@ -57,6 +65,13 @@ private:
 	TFuture<std::vector<rs::Image>> IconTask;
 	std::vector<FIconRequest> IconBatch;
 	std::map<std::string, FIcon> Icons;
+	/** Partagé avec le fil audio, qui peut le lire encore un instant après la fermeture. */
+	std::shared_ptr<rs::Mixer> Mixer;
+	/** Ces calculs n'utilisent aucun membre : inutile de les attendre pour quitter. */
+	TFuture<std::shared_ptr<const rs::SoundBank>> BankTask;
+	TFuture<std::shared_ptr<const rs::Track>> TrackTask;
+	std::map<std::string, std::shared_ptr<const rs::Track>> Tracks;
+	std::string PlayingTrack;
 	int32 ShownRevision = -1;
 	rs::ui::Device Device = rs::ui::Device::Mouse;
 	rs::Vec2 LastMouse;
@@ -66,4 +81,6 @@ private:
 	bool AnyPressed(std::initializer_list<FKey> Keys) const;
 	void ReceiveIcons();
 	void RequestIcons(float Scale);
+	void StartAudio();
+	void UpdateAudio();
 };

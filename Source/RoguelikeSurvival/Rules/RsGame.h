@@ -4,7 +4,7 @@
 
 namespace rs
 {
-enum class Screen { Home, Play, Heroes, Forge, Shop, Bag, Creative, WorldEditor, CreatureEditor, Battle, Results };
+enum class Screen { Home, Play, Heroes, Forge, Shop, Bag, Creative, WorldEditor, CreatureEditor, Battle, Results, Options };
 
 /** Horizontal : fov en degrés ; angles en radians. */
 struct Camera { Vec3 at; float pitch = 0, yaw = 0, fov = 60; };
@@ -41,11 +41,17 @@ public:
 	/** Change quand le décor doit être reconstruit. */
 	int stageRevision = 0;
 	bool quit = false;
+	/** Bruitages de l'image en cours. */
+	std::vector<SoundCue> sounds;
 
 	void Frame(const GameInput& input, float dt, float width, float height);
 	/** Un nom est en cours de saisie : le clavier physique tape du texte. */
 	bool Typing() const { return naming != Naming::None; }
 	const Battle* CurrentBattle() const { return battle.get(); }
+	/** Morceau à jouer, puis celui qui suivra sans doute : le préparer évite un blanc. */
+	std::array<std::string, 2> Music() const;
+	/** La musique s'efface derrière les fenêtres de la partie. */
+	float MusicLevel() const;
 	bool Paused() const { return paused; }
 	Screen Current() const { return screen; }
 
@@ -86,6 +92,7 @@ private:
 	void Ask(const std::string& text, std::function<void()> action) { question = text; confirmed = std::move(action); }
 	void Save() { if (save) save(); }
 	void ShowStage(const World& w) { stage = w; ++stageRevision; }
+	void Cue(Sfx s, float volume = 1) { sounds.push_back({s, volume}); }
 	void ShowHub();
 	std::string IconOf(const std::string& name) const;
 
@@ -132,6 +139,8 @@ private:
 	bool Project(const Vec3& p, Vec2& out) const;
 	void DrawCards();
 	void DrawPause();
+	void DrawOptions();
+	void Volumes(float x, float y, float width);
 	void DrawResults();
 	void DrawToasts();
 	bool ResourceTile(const std::string& id, const ui::Rect& r, const Resource& res, bool on, bool first = false);

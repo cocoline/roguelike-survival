@@ -29,6 +29,8 @@ std::string Profile::Save() const
 	j.Set("gold", gold);
 	j.Set("hero", selectedHero);
 	j.Set("world", selectedWorld);
+	j.Set("music", static_cast<double>(musicVolume));
+	j.Set("sounds", static_cast<double>(soundVolume));
 	JsonValue res = JsonValue::MakeObject(), hs = JsonValue::MakeObject(), ws = JsonValue::MakeObject(), cs = JsonValue::MakeObject();
 	for (const auto& r : resources) res.Set(r.first, r.second);
 	for (const auto& h : heroes)
@@ -65,6 +67,8 @@ bool Profile::Load(const std::string& text, const Content& content)
 	gold = std::max(0.0, j["gold"].Num());
 	selectedHero = j["hero"].S();
 	selectedWorld = j["world"].S();
+	if (j.Has("music")) musicVolume = Clamp(static_cast<float>(j["music"].Num()), 0, 1);
+	if (j.Has("sounds")) soundVolume = Clamp(static_cast<float>(j["sounds"].Num()), 0, 1);
 	for (const auto& f : j["resources"].Fields()) if (content.FindResource(f.first)) resources[f.first] = std::max(0, f.second.I());
 	for (const auto& u : j["unlocked"].Items()) unlocked.insert(u.S());
 	for (const auto& a : j["accessories"].Items()) if (content.FindAccessory(a.S())) accessories.insert(a.S());

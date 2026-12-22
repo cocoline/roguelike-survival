@@ -1,5 +1,7 @@
 #include "Common.h"
+#include "RsAudio.h"
 #include <set>
+#include <thread>
 using namespace rs;
 
 static int failures = 0;
@@ -275,6 +277,129 @@ static void EveryWorldRuns()
 	}
 }
 
+static float Loudness(const std::vector<int16_t>& s)
+{
+	double sum = 0;
+	for (const int v : s) sum += static_cast<double>(v) * v;
+	return static_cast<float>(std::sqrt(sum / static_cast<double>(std::max<size_t>(1, s.size())))) / 32768;
+}
+static void SoundsAreClean()
+{
+	std::set<std::vector<float>> different;
+	for (size_t i = 0; i < static_cast<size_t>(Sfx::Count); ++i)
+	{
+		const std::vector<float> s = Synthesize(static_cast<Sfx>(i));
+		float top = 0;
+		bool sane = true;
+		for (const float v : s) { sane = sane && std::isfinite(v); top = std::max(top, std::fabs(v)); }
+		if (!sane || top < .15f || top > 1 || s.size() < 1000 || s.size() > 4 * kSampleRate || std::fabs(s.front()) > .05f || std::fabs(s.back()) > .05f) { ++failures; std::printf("ECHEC son %d : crête %.2f, %zu échantillons\n", static_cast<int>(i), static_cast<double>(top), s.size()); }
+		different.insert(s);
+	}
+	EXPECT(different.size() == static_cast<size_t>(Sfx::Count));
+}
+static void EveryWorldHasItsMusic()
+{
+	const std::vector<std::string> keys = TrackKeys();
+	std::set<std::string> used{"menu", "creative", "boss"};
+	for (const World& w : content.worlds) used.insert(TrackOf(w, content));
+	EXPECT(used.size() == content.worlds.size() + 3 && used == std::set<std::string>(keys.begin(), keys.end()));
+	Profile p = NewProfile();
+	EXPECT(TrackOf(p.CreateWorld(content.worlds[4], content), content) == content.worlds[4].id); // l'ambiance choisie amène sa musique
+
+	std::vector<std::shared_ptr<const Track>> tracks(keys.size());
+	std::vector<std::thread> workers;
+	for (size_t k = 0; k < 4; ++k) workers.emplace_back([&, k] { for (size_t i = k; i < keys.size(); i += 4) tracks[i] = Compose(keys[i]); });
+	for (std::thread& w : workers) w.join();
+	for (const auto& t : tracks)
+	{
+		const std::vector<int16_t>& s = t->samples;
+		const float seconds = static_cast<float>(s.size()) / 2 / kSampleRate, level = Loudness(s);
+		int top = 0, jump = 0;
+		for (size_t i = 2; i < s.size(); ++i) { top = std::max(top, std::abs(static_cast<int>(s[i]))); jump = std::max(jump, std::abs(s[i] - s[i - 2])); }
+		const int seam = std::max(std::abs(s[0] - s[s.size() - 2]), std::abs(s[1] - s[s.size() - 1]));
+		bool silent = false; // aucun trou de plus d'une seconde
+		for (size_t i = 0; i + 2 * kSampleRate < s.size(); i += 2 * kSampleRate) silent |= Loudness({s.begin() + static_cast<std::ptrdiff_t>(i), s.begin() + static_cast<std::ptrdiff_t>(i) + 2 * kSampleRate}) < .01f;
+		if (seconds < 40 || seconds > 120 || level < .1f || level > .15f || top > 31000 || seam > jump || silent) { ++failures; std::printf("ECHEC morceau %s : %.0f s, niveau %.3f, crête %d, raccord %d/%d, silence %d\n", t->key.c_str(), static_cast<double>(seconds), static_cast<double>(level), top, seam, jump, silent); }
+	}
+}
+static void TheMixerBehaves()
+{
+	const auto tone = [](const char* key, int16_t value) { auto t = std::make_shared<Track>(); t->key = key; t->samples.assign(9600, value); return t; };
+	std::vector<int16_t> out(2 * kSampleRate);
+	Mixer m;
+	m.Mix(out.data(), kSampleRate);
+	EXPECT(Loudness(out) == 0); // rien à jouer : silence, pas de bruit
+	m.SetVolumes(1, 1, 1);
+	m.SetTrack(tone("a", 8000));
+	for (int i = 0; i < 2; ++i) m.Mix(out.data(), kSampleRate);
+	EXPECT(std::abs(out.back() - 7800) < 100);
+	m.SetTrack(tone("b", -8000));
+	m.Mix(out.data(), 4800);
+	EXPECT(out[9599] > 0); // le morceau précédent s'efface progressivement
+	for (int i = 0; i < 2; ++i) m.Mix(out.data(), kSampleRate);
+	EXPECT(std::abs(out.back() + 7800) < 100);
+	m.SetVolumes(0, 1, 1);
+	for (int i = 0; i < 2; ++i) m.Mix(out.data(), kSampleRate);
+	EXPECT(Loudness(out) < .001f);
+
+	m.SetBank(MakeSoundBank());
+	m.Play({Sfx::Blast, 1});
+	m.Play({Sfx::Blast, 1});
+	EXPECT(m.Voices() == 1); // deux explosions simultanées n'en font qu'une
+	m.Mix(out.data(), kSampleRate);
+	EXPECT(Loudness(out) > .02f);
+	EXPECT(m.Voices() == 0);
+	m.SetVolumes(0, 0, 1);
+	m.Play({Sfx::Blast, 1});
+	m.Mix(out.data(), kSampleRate);
+	EXPECT(Loudness(out) < .001f);
+
+	// Tout à la fois, pendant qu'un autre fil déclenche des sons : jamais de saturation ni d'accès concurrent.
+	m.SetVolumes(1, 1, 1);
+	m.SetTrack(tone("c", 20000));
+	std::thread game([&m, &tone] { for (int i = 0; i < 3000; ++i) { m.Play({static_cast<Sfx>(i % static_cast<int>(Sfx::Count)), 1}); if (i % 500 == 0) m.SetTrack(tone("d", 20000)); } });
+	int top = 0;
+	for (int i = 0; i < 300; ++i) { m.Mix(out.data(), 512); for (size_t k = 0; k < 1024; ++k) top = std::max(top, std::abs(static_cast<int>(out[k]))); m.Play({static_cast<Sfx>(i % static_cast<int>(Sfx::Count)), 1}); }
+	game.join();
+	EXPECT(top > 20000 && top <= 32000);
+	EXPECT(m.Voices() <= 24);
+}
+static void FightsMakeNoise()
+{
+	// Chaque arme s'entend, et une partie complète emploie toute la palette du combat.
+	std::set<Sfx> heard;
+	Profile p = NewProfile();
+	for (const Hero& h : content.heroes)
+	{
+		p.unlocked.insert(h.id);
+		Battle b(content, p, h, content.worlds[static_cast<size_t>(&h - content.heroes.data())], 5);
+		std::set<Sfx> now;
+		for (int i = 0; i < 60 * 60 * 3 && b.phase != Phase::Over; ++i)
+		{
+			if (b.phase == Phase::Choosing) b.Choose(0);
+			if (b.phase == Phase::Merchant) b.LeaveMerchant();
+			b.hero.hp = b.hero.maxHp;
+			BattleInput in = Bot(b);
+			in.dash = i % 300 == 0;
+			b.Tick(1.f / 60, in);
+			for (const SoundCue& s : b.TakeSounds()) { now.insert(s.sound); EXPECT(s.volume > 0 && s.volume <= 1); }
+		}
+		if (!now.count(SoundOf(h.weapon)) && h.weapon.pattern != Pattern::Summon) { ++failures; std::printf("ECHEC %s : arme muette\n", h.id.c_str()); }
+		heard.insert(now.begin(), now.end());
+	}
+	for (const Sfx s : {Sfx::Hit, Sfx::Crit, Sfx::Kill, Sfx::BossKill, Sfx::Blast, Sfx::EnemyShot, Sfx::Dash, Sfx::Coin, Sfx::Loot, Sfx::Rare}) if (!heard.count(s)) { ++failures; std::printf("ECHEC : bruit %d jamais entendu\n", static_cast<int>(s)); }
+}
+static void VolumesAreSaved()
+{
+	Profile p = NewProfile(), q;
+	p.musicVolume = .2f; p.soundVolume = 0;
+	EXPECT(q.Load(p.Save(), content) && std::fabs(q.musicVolume - .2f) < 1e-4f && q.soundVolume == 0);
+	std::string old = p.Save();
+	for (const char* key : {"\"music\"", "\"sounds\""}) old.replace(old.find(key), 3, "\"zz"); // sauvegarde d'avant les sons
+	Profile r;
+	EXPECT(r.Load(old, content) && r.musicVolume == Profile().musicVolume && r.soundVolume == Profile().soundVolume);
+}
+
 int main()
 {
 	content.Load(ReadData);
@@ -283,7 +408,9 @@ int main()
 		{"armes plafonnées sans évolution", WeaponsStopAtTheirCapUntilEvolved}, {"héros : évolution automatique", HeroesEvolveAlone},
 		{"arbres de compétences", SkillTreesWork}, {"boutique", ShopWorks}, {"mode créatif", CreativeWorldsRespectTheLimits},
 		{"sauvegarde", SaveRoundTrips}, {"taux de drop", DropRatesAreRight}, {"vagues et boss", WavesAndBosses},
-		{"toutes les armes tuent", EveryWeaponKills}, {"tous les mondes se jouent", EveryWorldRuns}};
+		{"toutes les armes tuent", EveryWeaponKills}, {"tous les mondes se jouent", EveryWorldRuns},
+		{"bruitages propres", SoundsAreClean}, {"une musique par monde", EveryWorldHasItsMusic}, {"mélangeur", TheMixerBehaves},
+		{"les combats s'entendent", FightsMakeNoise}, {"volumes enregistrés", VolumesAreSaved}};
 	for (const auto& t : tests)
 	{
 		const int before = failures;

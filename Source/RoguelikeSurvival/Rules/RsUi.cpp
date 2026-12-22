@@ -98,6 +98,7 @@ void Ui::Navigate(Vec2 dir)
 		if (next->id.rfind(g.first, 0) == 0 && from->id.rfind(g.first, 0) != 0)
 			if (const Widget* chosen = Find(g.second)) next = chosen;
 	focus = next->id;
+	Heard(Feedback::Moved);
 	Reveal(*next);
 }
 
@@ -117,6 +118,7 @@ void Ui::Begin(const Input& input, float dt, float width, float height, const st
 	cmds.clear();
 	hints.clear();
 	activated.clear();
+	feedback = Feedback::None;
 	nudge = 0;
 	hintClicked.fill(false);
 	if (name != screen)
@@ -156,7 +158,7 @@ void Ui::Begin(const Input& input, float dt, float width, float height, const st
 	{
 		const Widget* over = nullptr;
 		for (const Widget& w : widgets) if (Visible(w).Has(in.mouse)) over = &w;
-		if (over && ((in.mouse - lastMouse).Len() > .5f || in.mousePressed)) focus = over->id;
+		if (over && ((in.mouse - lastMouse).Len() > .5f || in.mousePressed) && focus != over->id) { focus = over->id; Heard(Feedback::Moved); }
 		if (over && in.mousePressed) { activated = over->id; if (over->slider) dragging = over->id; }
 		for (const auto& h : hintRects) if (in.mousePressed && h.first.Has(in.mouse)) hintClicked[static_cast<size_t>(h.second)] = true;
 		for (auto& g : regions) if (g.second.frame + 1 == frame && g.second.r.Has(in.mouse)) g.second.offset = Clamp(g.second.offset - in.wheel * 90, 0, std::max(0.f, g.second.content - g.second.r.h));
@@ -255,6 +257,7 @@ void Ui::Frame(Rect r, float radius)
 bool Ui::Item(const std::string& id, Rect r, bool first)
 {
 	widgets.push_back({id, region, r, first, false});
+	if (activated == id) Heard(Feedback::Clicked);
 	return activated == id;
 }
 bool Ui::Tile(const std::string& id, Rect r, bool on, bool first, uint32_t fill)
@@ -269,6 +272,7 @@ bool Ui::Tile(const std::string& id, Rect r, bool on, bool first, uint32_t fill)
 bool Ui::Push(const std::string& id, Rect r, const std::string& label, const std::string& icon, uint32_t fill, bool enabled, bool first, float size)
 {
 	const bool hit = Item(id, r, first);
+	if (hit && !enabled) Heard(Feedback::Denied);
 	const bool hot = focus == id;
 	const uint32_t body = enabled ? (hot ? Shade(fill & 0xffffffu, 1.22f) | 0xff000000u : fill) : 0xff2c2948;
 	Box({r.x, r.y + 5, r.w, r.h}, enabled ? Shade(fill & 0xffffffu, .55f) | 0xff000000u : 0xff1c1a30, 18);
@@ -298,6 +302,7 @@ bool Ui::Slider(const std::string& id, Rect r, const std::string& label, float& 
 	Bar(track, t, 0xff5aa8ff);
 	Box({track.x + track.w * t - 13, track.Cy() - 13, 26, 26}, kWhite, 13, 0xff5aa8ff, 4);
 	if (focus == id) Frame(r, 16);
+	if (value != before) Heard(Feedback::Moved);
 	return value != before;
 }
 bool Ui::Tabs(const std::string& id, Rect r, const std::vector<std::pair<std::string, std::string>>& tabs, int& current)
@@ -305,6 +310,7 @@ bool Ui::Tabs(const std::string& id, Rect r, const std::vector<std::pair<std::st
 	const int n = static_cast<int>(tabs.size()), before = current;
 	if (in.Hit(Button::LB)) current = (current + n - 1) % n;
 	if (in.Hit(Button::RB)) current = (current + 1) % n;
+	if (current != before) Heard(Feedback::Clicked);
 	const float edge = in.device == Device::Mouse ? 0.f : 52.f, w = (r.w - 2 * edge) / static_cast<float>(n);
 	if (edge > 0) { Glyph(r.x, r.Cy() - 17, Button::LB); Glyph(r.R() - 42, r.Cy() - 17, Button::RB); }
 	for (int i = 0; i < n; ++i)
@@ -343,7 +349,13 @@ void Ui::Glyph(float x, float y, Button b, float s)
 	Box({x, y, w, s}, 0xffe8e6f8, 8);
 	Text(x + w / 2, y + s * .2f, key, s * .5f, 0xff2a2654, true, .5f);
 }
-bool Ui::Hint(Button b, const std::string& label) { hints.emplace_back(b, label); return in.Hit(b) || hintClicked[static_cast<size_t>(b)]; }
+bool Ui::Hint(Button b, const std::string& label)
+{
+	hints.emplace_back(b, label);
+	const bool hit = in.Hit(b) || hintClicked[static_cast<size_t>(b)];
+	if (hit && (b != Button::A || in.device == Device::Mouse)) Heard(b == Button::B ? Feedback::Back : Feedback::Clicked);
+	return hit;
+}
 void Ui::Hints(float right, float y)
 {
 	const size_t bar = cmds.size();

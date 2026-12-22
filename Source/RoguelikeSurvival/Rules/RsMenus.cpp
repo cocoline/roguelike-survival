@@ -61,7 +61,7 @@ std::string Join(const std::string& a, const std::string& b) { return a.empty() 
 
 std::string Game::ScreenName() const
 {
-	static constexpr const char* names[] = {"home", "play", "heroes", "forge", "shop", "bag", "creative", "world", "creature", "battle", "results"};
+	static constexpr const char* names[] = {"home", "play", "heroes", "forge", "shop", "bag", "creative", "world", "creature", "battle", "results", "options"};
 	std::string n = names[static_cast<size_t>(screen)];
 	if (Typing()) return n + "/clavier!";
 	if (!question.empty()) return n + "/question!";
@@ -104,6 +104,7 @@ void Game::Draw()
 	case Screen::CreatureEditor: DrawCreatureEditor(); break;
 	case Screen::Battle: DrawHud(); break;
 	case Screen::Results: DrawResults(); break;
+	case Screen::Options: DrawOptions(); break;
 	}
 	DrawToasts();
 	if (Typing())
@@ -215,19 +216,19 @@ void Game::DrawHome()
 	constexpr Entry entries[] = {
 		{"Jouer", "Choisir un héros et un monde", "play", Screen::Play}, {"Héros", "Skins, accessoires, compétences", "hero", Screen::Heroes},
 		{"Forgeron", "Faire évoluer armes et sorts", "anvil", Screen::Forge}, {"Boutique", "Accessoires pour vos héros", "shop", Screen::Shop},
-		{"Ressources", "Butin de chaque monstre", "bag", Screen::Bag}, {"Mode créatif", "Construire ses propres mondes", "palette", Screen::Creative}, {"Quitter", "", "door", Screen::Home}};
+		{"Ressources", "Butin de chaque monstre", "bag", Screen::Bag}, {"Mode créatif", "Construire ses propres mondes", "palette", Screen::Creative}, {"Options", "", "gear", Screen::Options}, {"Quitter", "", "door", Screen::Home}};
 	float y = 268;
 	for (const Entry& e : entries)
 	{
-		const bool play = e.target == Screen::Play, leave = e.target == Screen::Home;
-		const float h = play ? 112.f : (leave ? 74.f : 94.f);
-		const Rect r{64, y, 620, h};
+		const bool play = e.target == Screen::Play, leave = e.target == Screen::Home, narrow = leave || e.target == Screen::Options;
+		const float h = play ? 112.f : (narrow ? 74.f : 94.f);
+		const Rect r{leave ? 380.f : 64.f, y, narrow ? 304.f : 620.f, h};
 		const std::string id = std::string("menu_") + e.icon;
 		if (ui.Tile(id, r, false, play, play ? 0xff2f9e5a : 0xe62a2654)) { if (leave) { Save(); quit = true; } else { Open(e.target); return; } }
 		ui.Image({r.x + 18, r.y + 9, h - 18, h - 18}, Sym(e.icon));
-		if (leave) ui.Text(r.x + h + 24, r.Cy() - 17, e.name, 28, kWhite, true);
+		if (narrow) ui.Text(r.x + h + 24, r.Cy() - 17, e.name, 28, kWhite, true);
 		else { ui.Text(r.x + h + 24, r.Cy() - 37, e.name, play ? 40.f : 30.f, kWhite, true); ui.Text(r.x + h + 24, r.Cy() + (play ? 12.f : 5.f), e.detail, 20, play ? 0xffd8ffe4 : kSoft); }
-		y += h + 12;
+		if (e.target != Screen::Options) y += h + 12; // Options et Quitter partagent la dernière ligne
 	}
 	const rs::Hero& h = Shown();
 	const HeroProgress& p = profile.heroes[h.id];
@@ -432,7 +433,7 @@ void Game::DrawSkills(const Rect& r, const rs::Hero& h)
 		const int rank = profile.SkillRank(h.id, n.id);
 		const bool can = profile.CanLearn(h, n), full = rank >= n.maxRank;
 		const std::string id = "noeud_" + n.id;
-		if (ui.Tile(id, t, full, first, rank > 0 ? 0xff37307a : kCard)) { if (profile.Learn(h, n)) Save(); }
+		if (ui.Tile(id, t, full, first, rank > 0 ? 0xff37307a : kCard)) { if (profile.Learn(h, n)) { Cue(Sfx::Learn); Save(); } else Cue(Sfx::Denied); }
 		ui.Box({t.x + 8, t.y + 8, t.h - 16, t.h - 16}, 0xff1b1838, 14);
 		ui.Image({t.x + 11, t.y + 11, t.h - 22, t.h - 22}, Sym(Content::SymbolOf(n.stats, &n.weapon)), rank > 0 || can ? kWhite : 0xff5a5678);
 		ui.Text(t.x + t.h + 6, t.y + 12, n.name, 22, rank > 0 || can ? kWhite : kFaint, true, 0, t.w - t.h - 16);
@@ -578,10 +579,11 @@ void Game::DrawShop()
 				{
 					// L'achat est porté tout de suite par le héros affiché.
 					profile.ToggleEquip(h.id, a);
+					Cue(Sfx::Buy);
 					Say("acc:" + a.id, "Acheté : " + a.name, kGold);
 					Save();
 				}
-				else Say(Sym("coin"), "Pas assez d'or.", kRed);
+				else { Cue(Sfx::Denied); Say(Sym("coin"), "Pas assez d'or.", kRed); }
 			}
 			ui.Image({t.x + 5, t.y + 14, t.w - 10, t.w - 10}, "acc:" + a.id);
 			if (has) { ui.Image({t.Cx() - 17, t.B() - 44, 34, 34}, Sym("check")); }
@@ -1137,7 +1139,7 @@ void Game::DrawPause()
 {
 	const Battle& b = *battle;
 	ui.Modal();
-	const Rect p{ui.W / 2 - 520, 200, 1040, 680};
+	const Rect p{ui.W / 2 - 520, 100, 1040, 880};
 	ui.Panel(p);
 	ui.Text(p.Cx(), p.y + 26, "Pause", 48, kGold, true, .5f);
 	const float half = 480;
@@ -1161,6 +1163,31 @@ void Game::DrawPause()
 		ui.Box(t, kCard, 14, kLine, 2);
 		ui.Image(t.Inset(6), "boon:" + b.boons[i]->id);
 	}
+	Volumes(p.x + 40, p.y + 690, p.w - 80);
+}
+
+void Game::Volumes(float x, float y, float width)
+{
+	// L'un sous l'autre : à la manette, gauche et droite règlent la valeur, haut et bas changent de curseur.
+	const auto slider = [&](const char* id, const char* icon, const char* label, float at, float& volume)
+	{
+		ui.Image({x, at + 2, 72, 72}, Sym(icon));
+		float percent = std::round(volume * 100);
+		if (!ui.Slider(id, {x + 88, at, width - 88, 76}, label, percent, 0, 100, false)) return false;
+		volume = std::round(percent) / 100;
+		return true;
+	};
+	slider("volume_musique", "music", "Musique", y, profile.musicVolume);
+	if (slider("volume_effets", "sound", "Effets sonores", y + 90, profile.soundVolume)) Cue(Sfx::Coin);
+}
+void Game::DrawOptions()
+{
+	Header(Sym("gear"), "Options");
+	const Rect p{64, 220, 900, 330};
+	ui.Panel(p);
+	ui.Text(p.x + 50, p.y + 34, "Volume", 32, kGold, true);
+	Volumes(p.x + 50, p.y + 104, p.w - 100);
+	if (Footer()) Open(Screen::Home);
 }
 
 void Game::DrawResults()

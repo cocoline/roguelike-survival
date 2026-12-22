@@ -171,7 +171,7 @@ int main(int argc, char** argv)
 				game.Frame(in, 1.f / 60, 1920, 1080);
 			}
 		};
-		const std::map<std::string, Screen> direct = {{"home", Screen::Home}, {"play", Screen::Play}, {"heroes", Screen::Heroes}, {"skins", Screen::Heroes}, {"gear", Screen::Heroes}, {"skills", Screen::Heroes}, {"forge", Screen::Forge}, {"shop", Screen::Shop}, {"bag", Screen::Bag}, {"creative", Screen::Creative}};
+		const std::map<std::string, Screen> direct = {{"home", Screen::Home}, {"play", Screen::Play}, {"heroes", Screen::Heroes}, {"skins", Screen::Heroes}, {"gear", Screen::Heroes}, {"skills", Screen::Heroes}, {"forge", Screen::Forge}, {"shop", Screen::Shop}, {"bag", Screen::Bag}, {"creative", Screen::Creative}, {"options", Screen::Options}};
 		step(3);
 		if (direct.count(name)) game.Open(direct.at(name));
 		if (name.rfind("world", 0) == 0) game.EditWorld(p.customWorlds.front().id);

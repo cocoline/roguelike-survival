@@ -115,6 +115,9 @@ public:
 	/** Clavier à l'écran. Renvoie 1 si validé, -1 si annulé, 0 sinon. */
 	int Keyboard(const std::string& title, std::string& value, size_t maxLetters);
 	void Focus(const std::string& id) { wanted = id; }
+	/** Ce que l'image en cours doit faire entendre ; le plus important l'emporte. */
+	enum class Feedback { None, Moved, Back, Clicked, Denied };
+	Feedback feedback = Feedback::None;
 	bool MouseOverPanel() const { return overPanel; }
 	float TextWidth(const std::string& text, float size, bool bold) const { return measure(text, size, bold); }
 
@@ -142,6 +145,7 @@ private:
 	bool upper = true, overPanel = false;
 	int muted = 0;
 
+	void Heard(Feedback f) { feedback = std::max(feedback, f); }
 	void Navigate(Vec2 dir);
 	void Reveal(const Widget& w);
 	Rect Visible(const Widget& w) const;

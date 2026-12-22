@@ -84,6 +84,7 @@ void Game::StartBattle()
 	const World* w = custom ? custom : content.FindWorld(profile.selectedWorld);
 	if (!h || !w || !Battle::Playable(*w) || !(custom || profile.IsUnlocked(w->id)))
 	{
+		Cue(Sfx::Denied);
 		Say("sym:skullsign", "Ce monde a besoin d'au moins un monstre.", ui::color::kRed);
 		return;
 	}
@@ -110,6 +111,7 @@ void Game::EditCreature(bool boss, int index)
 bool Game::Evolve(const Weapon& w)
 {
 	if (!profile.Evolve(w)) return false;
+	Cue(Sfx::Evolve);
 	const int e = profile.weapons[w.id].evolution;
 	Say("weapon:" + w.id + ":" + std::to_string(e), "Évolution : " + w.evolutions[static_cast<size_t>(e)].name, ui::color::kGold);
 	if (battle) battle->RefreshStats();
@@ -117,9 +119,29 @@ bool Game::Evolve(const Weapon& w)
 	return true;
 }
 
+std::array<std::string, 2> Game::Music() const
+{
+	if ((screen == Screen::Battle || screen == Screen::Results) && battle)
+	{
+		const std::string world = TrackOf(battle->world, content);
+		if (screen == Screen::Results) return {world, "menu"};
+		if (battle->IsBossWave() && battle->phase == Phase::Fighting) return {"boss", world};
+		return {world, "boss"};
+	}
+	const World* custom = profile.FindCustomWorld(profile.selectedWorld);
+	const World* w = custom ? custom : content.FindWorld(profile.selectedWorld);
+	const bool making = screen == Screen::Creative || screen == Screen::WorldEditor || screen == Screen::CreatureEditor;
+	return {making ? "creative" : "menu", w ? TrackOf(*w, content) : "foret"};
+}
+float Game::MusicLevel() const
+{
+	return screen == Screen::Battle && battle && (paused || forging || battle->phase == Phase::Choosing) ? .45f : 1.f;
+}
+
 void Game::Frame(const GameInput& input, float dt, float width, float height)
 {
 	clock += dt;
+	sounds.clear();
 	toasts.erase(std::remove_if(toasts.begin(), toasts.end(), [this](const Toast& t) { return t.until < clock; }), toasts.end());
 	loots.erase(std::remove_if(loots.begin(), loots.end(), [this](const Loot& l) { return l.until < clock; }), loots.end());
 
@@ -133,8 +155,13 @@ void Game::Frame(const GameInput& input, float dt, float width, float height)
 	const bool window = screen == Screen::Battle && battle && (paused || forging || battle->phase == Phase::Choosing);
 	const int layers = (Typing() || !question.empty() ? 1 : 0) + (window ? 1 : 0);
 	ui.Begin(in, dt, width, height, ScreenName(), layers);
+	const bool wasPaused = paused;
 	Draw();
 	ui.End();
+	if (paused != wasPaused) ui.feedback = paused ? ui::Ui::Feedback::Clicked : ui::Ui::Feedback::Back;
+	// Un achat ou une évolution a déjà son propre son.
+	using Heard = ui::Ui::Feedback;
+	if (sounds.empty() && ui.feedback != Heard::None) Cue(ui.feedback == Heard::Moved ? Sfx::Move : (ui.feedback == Heard::Back ? Sfx::Back : (ui.feedback == Heard::Denied ? Sfx::Denied : Sfx::Click)));
 	// L'état peut avoir changé pendant Draw : la suite se fie à l'écran courant.
 	items.clear();
 	if (stamp) Stamp(editorCenter);
@@ -203,12 +230,14 @@ void Game::Stamp(Vec2 at)
 		for (size_t i = 0; i < w->placed.size(); ++i)
 			if (const float d = (w->placed[i].pos - at).Len(); d < distance) { distance = d; best = i; }
 		if (best == w->placed.size()) return;
+		Cue(Sfx::Erase);
 		w->placed.erase(w->placed.begin() + static_cast<std::ptrdiff_t>(best));
 	}
 	else
 	{
-		if (at.Len() > kArenaRadius - 100 || at.Len() < 250) { Say("sym:palette", "Le centre et les bords doivent rester libres.", ui::color::kRed); return; }
-		if (w->placed.size() >= kMaxPlaced) { Say("sym:palette", "Limite de 400 décors atteinte.", ui::color::kRed); return; }
+		if (at.Len() > kArenaRadius - 100 || at.Len() < 250) { Cue(Sfx::Denied); Say("sym:palette", "Le centre et les bords doivent rester libres.", ui::color::kRed); return; }
+		if (w->placed.size() >= kMaxPlaced) { Cue(Sfx::Denied); Say("sym:palette", "Limite de 400 décors atteinte.", ui::color::kRed); return; }
+		Cue(Sfx::Place);
 		w->placed.push_back({brush, at, rng.Range(0, 2 * kPi), brushScale});
 	}
 	ShowStage(*w);
@@ -229,6 +258,7 @@ void Game::TickBattle(const GameInput& input, float dt)
 			in.dash = input.dash && dashReady && !(input.ui.device == ui::Device::Pad && battle->NearMerchant());
 			battle->Tick(dt, in);
 			TickEvents();
+			for (const SoundCue& s : battle->TakeSounds()) sounds.push_back(s);
 		}
 		if (battle->phase != Phase::Merchant) forging = false;
 		if (battle->phase == Phase::Over)
@@ -251,12 +281,12 @@ void Game::TickEvents()
 		const std::string n = std::to_string(e.value);
 		switch (e.kind)
 		{
-		case EventKind::HeroLevel: Say(bust, e.name + " : niveau " + n + " (+1 point)"); break;
-		case EventKind::HeroEvolved: Say(bust, "ÉVOLUTION : " + e.name + " !", kGold); break;
-		case EventKind::WeaponLevel: Say(IconOf(e.name), e.name + " : niveau " + n); break;
-		case EventKind::WeaponBlocked: Say(IconOf(e.name), e.name + " doit évoluer chez le forgeron", kRed); break;
-		case EventKind::Unlocked: Say(IconOf(e.name), "Débloqué : " + e.name, kGold); break;
-		case EventKind::BossSpawn: Say("sym:boss", "BOSS : " + e.name, kRed); break;
+		case EventKind::HeroLevel: Cue(Sfx::LevelUp, .8f); Say(bust, e.name + " : niveau " + n + " (+1 point)"); break;
+		case EventKind::HeroEvolved: Cue(Sfx::Evolve); Say(bust, "ÉVOLUTION : " + e.name + " !", kGold); break;
+		case EventKind::WeaponLevel: Cue(Sfx::WeaponUp, .6f); Say(IconOf(e.name), e.name + " : niveau " + n); break;
+		case EventKind::WeaponBlocked: Cue(Sfx::Blocked); Say(IconOf(e.name), e.name + " doit évoluer chez le forgeron", kRed); break;
+		case EventKind::Unlocked: Cue(Sfx::Unlock); Say(IconOf(e.name), "Débloqué : " + e.name, kGold); break;
+		case EventKind::BossSpawn: Cue(Sfx::BossSpawn); Say("sym:boss", "BOSS : " + e.name, kRed); break;
 		case EventKind::Loot:
 			if (const Resource* r = content.FindResource(e.name))
 			{
@@ -267,11 +297,11 @@ void Game::TickEvents()
 				if (r->rarity == 2) Say("res:" + r->id, "Ultra rare ! " + r->name, kGold);
 			}
 			break;
-		case EventKind::WaveCleared: Save(); break;
-		case EventKind::Revived: Say("sym:revive", "Résurrection !", kGold); break;
-		case EventKind::WaveStart:
-		case EventKind::HeroHit:
-		case EventKind::Died: break;
+		case EventKind::WaveCleared: Cue(Sfx::WaveClear); Save(); break;
+		case EventKind::Revived: Cue(Sfx::Revive); Say("sym:revive", "Résurrection !", kGold); break;
+		case EventKind::WaveStart: if (!battle->IsBossWave()) Cue(Sfx::WaveStart); break;
+		case EventKind::HeroHit: Cue(Sfx::Hurt); break;
+		case EventKind::Died: Cue(Sfx::Defeat); break;
 		}
 	}
 }
