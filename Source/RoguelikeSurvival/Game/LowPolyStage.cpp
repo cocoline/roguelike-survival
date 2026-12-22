@@ -20,6 +20,16 @@ namespace LowPolyStage
 		return FLinearColor(FColor(static_cast<uint8>(Color >> 16), static_cast<uint8>(Color >> 8), static_cast<uint8>(Color)));
 	}
 
+	/** Selon la cible (éditeur ou jeu empaqueté), ce nom n'existe pas toujours : il n'est rempli que s'il est là. */
+	template <typename MaterialType>
+	void SetImportedSlot(MaterialType& Material, const FName& Slot)
+	{
+		if constexpr (requires { Material.ImportedMaterialSlotName; })
+		{
+			Material.ImportedMaterialSlotName = Slot;
+		}
+	}
+
 	/** Couleurs dans leur ordre d'apparition : l'indice est celui de la section de maillage. */
 	TArray<uint32> Palette(const rs::Mesh& Mesh)
 	{
@@ -144,7 +154,9 @@ UStaticMesh* ALowPolyStage::BuildMesh(const rs::Mesh& Mesh, bool bWhite)
 		const FPolygonGroupID Group = Description.CreatePolygonGroup();
 		Slots[Group] = Slot;
 		Groups.Add(Group);
-		Result->GetStaticMaterials().Add(FStaticMaterial(MaterialFor(Colors[Index]), Slot, Slot));
+		FStaticMaterial Material(MaterialFor(Colors[Index]), Slot);
+		LowPolyStage::SetImportedSlot(Material, Slot);
+		Result->GetStaticMaterials().Add(Material);
 	}
 	for (const rs::Tri& Tri : Mesh.tris)
 	{
