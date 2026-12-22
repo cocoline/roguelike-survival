@@ -1,8 +1,13 @@
-// Règles du jeu en C++ standard : aucune dépendance à Unreal, testables hors moteur (voir Tests/).
+﻿// Règles du jeu en C++ standard : aucune dépendance à Unreal, testables hors moteur (voir Tests/).
 #pragma once
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+
+// Les textes accentués restent en UTF-8 dans l'exécutable, quelle que soit la langue de Windows.
+#if defined(_MSC_VER) && !defined(__clang__)
+#pragma execution_character_set("utf-8")
+#endif
 
 namespace rs
 {

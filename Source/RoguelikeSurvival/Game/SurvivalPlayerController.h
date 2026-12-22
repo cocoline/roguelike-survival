@@ -1,8 +1,10 @@
 ﻿#pragma once
 
 #include "CoreMinimal.h"
+#include "Async/Future.h"
 #include "GameFramework/PlayerController.h"
-#include "Rules/RsScene.h"
+#include "Rules/RsGame.h"
+#include "Styling/SlateBrush.h"
 #include "Templates/SharedPointer.h"
 #include "Templates/UniquePtr.h"
 #include "SurvivalPlayerController.generated.h"
@@ -10,19 +12,12 @@
 class ALowPolyStage;
 class SSurvivalUI;
 class USurvivalGameInstance;
+class UTexture2D;
 
-enum class ESurvivalScreen : uint8
-{
-	Home, Play, Heroes, Skills, Forge, Shop, Resources, Creative, WorldEditor, CreatureEditor, Battle, Results
-};
-
-struct FSurvivalToast
-{
-	FText Text;
-	double Until = 0;
-};
-
-/** Chef d'orchestre : écrans, entrées clavier/manette, avancée de la partie et synchronisation de la scène 3D. */
+/**
+ * Relie rs::Game au moteur : lit manette, clavier et souris, avance le jeu, affiche sa scène 3D et transforme
+ * ses icônes (rendues en tâche de fond à partir des modèles 3D) en textures.
+ */
 UCLASS()
 class ROGUELIKESURVIVAL_API ASurvivalPlayerController : public APlayerController
 {
@@ -35,66 +30,40 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual void PlayerTick(float DeltaTime) override;
 
-	// Lecture par l'interface
-	ESurvivalScreen GetScreen() const { return Screen; }
-	rs::Battle* GetBattle() const { return Battle.Get(); }
-	const rs::Content& GetContent() const;
-	rs::Profile& GetProfile() const;
-	bool IsBattlePaused() const { return bBattlePaused; }
-	FText GetToasts() const;
-	const rs::Hero& ShownHero() const;
-	rs::World* EditedWorld() const;
-	rs::Monster* EditedCreature() const;
-
-	// Actions de l'interface
-	void Open(ESurvivalScreen NewScreen);
-	/** Reconstruit l'écran au prochain tick (jamais pendant un clic). */
-	void Refresh() { bRefresh = true; }
-	void Save();
-	void Toast(const FText& Text);
-	void ShowHero(const std::string& HeroId);
-	void StartBattle();
-	void ChooseCard(int32 Index);
-	void LeaveMerchant();
-	void SetBattlePaused(bool bPause);
-	void AbandonBattle();
-	void EvolveWeapon(const rs::Weapon& Weapon);
-	void EditWorld(const std::string& WorldId);
-	void EditCreature(bool bBoss, int32 Index);
-	void RebuildEditedWorld();
-
-	// État de l'éditeur de mondes
-	std::string Brush;
-	float BrushScale = 1.f;
-	bool bEraser = false;
-	bool bEditedIsBoss = false;
-	int32 EditedIndex = 0;
+	const rs::Game* GetCore() const { return Core.Get(); }
+	/** Image prête à dessiner, ou nullptr tant qu'elle n'est pas rendue. */
+	const FSlateBrush* FindIcon(const std::string& Key) const;
 
 private:
+	using FIconRequest = std::pair<std::string, int>;
+	struct FIcon
+	{
+		FSlateBrush Brush;
+		int Size = 0;
+	};
+
 	UPROPERTY()
 	TObjectPtr<ALowPolyStage> Stage;
 	UPROPERTY()
-	TObjectPtr<USurvivalGameInstance> Game;
+	TObjectPtr<USurvivalGameInstance> Instance;
+	/** Garde les textures des icônes en vie vis-à-vis du ramasse-miettes. */
+	UPROPERTY()
+	TArray<TObjectPtr<UTexture2D>> IconTextures;
 
 	TSharedPtr<SSurvivalUI> UI;
-	TUniquePtr<rs::Battle> Battle;
-	rs::SceneBuilder Scene;
-	std::vector<rs::SceneItem> Items;
-	std::string ShownHeroId, EditedWorldId;
-	TArray<FSurvivalToast> Toasts;
-	ESurvivalScreen Screen = ESurvivalScreen::Home;
-	rs::Phase LastPhase = rs::Phase::Over;
-	rs::Vec2 EditorCenter;
-	bool bRefresh = false;
-	bool bBattlePaused = false;
-	bool bNearMerchant = false;
-	float Clock = 0.f;
+	TUniquePtr<rs::Game> Core;
+	/** Utilisé par une seule tâche de fond à la fois. */
+	TUniquePtr<rs::IconMaker> IconMaker;
+	TFuture<std::vector<rs::Image>> IconTask;
+	std::vector<FIconRequest> IconBatch;
+	std::map<std::string, FIcon> Icons;
+	int32 ShownRevision = -1;
+	rs::ui::Device Device = rs::ui::Device::Mouse;
+	rs::Vec2 LastMouse;
 
-	rs::Vec2 ReadMove() const;
-	void TickBattle(float DeltaTime);
-	void TickEditor(float DeltaTime);
-	void TickHub();
-	void HandleEvents();
-	void ShowHubWorld();
-	void SetView(const FVector& Location, const FRotator& Rotation, float FieldOfView);
+	void ReadInput(rs::GameInput& Input, float Scale);
+	bool AnyDown(std::initializer_list<FKey> Keys) const;
+	bool AnyPressed(std::initializer_list<FKey> Keys) const;
+	void ReceiveIcons();
+	void RequestIcons(float Scale);
 };

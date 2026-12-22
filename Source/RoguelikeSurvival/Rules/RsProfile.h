@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "RsContent.h"
 #include <map>
 #include <set>

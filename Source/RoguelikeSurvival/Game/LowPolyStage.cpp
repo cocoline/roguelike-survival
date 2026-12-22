@@ -1,6 +1,7 @@
 #include "Game/LowPolyStage.h"
 
 #include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "ProceduralMeshComponent.h"
@@ -51,6 +52,14 @@ ALowPolyStage::ALowPolyStage()
 	Sun = MakeLight(TEXT("Sun"), FVector(0.45, 0.35, -0.82), 3.2f, true, 2);
 	Fill = MakeLight(TEXT("Fill"), FVector(-0.6, -0.5, -0.4), 0.8f, false, 1);
 	Front = MakeLight(TEXT("Front"), FVector(0.7, 0.0, -0.7), 0.9f, false, 0);
+
+	// Brouillard presque uniforme en hauteur : le ciel prend toute sa couleur, l'arène reste nette.
+	Fog = CreateDefaultSubobject<UExponentialHeightFogComponent>(TEXT("Fog"));
+	Fog->SetupAttachment(RootComponent);
+	Fog->SetFogDensity(0.03f);
+	Fog->SetFogHeightFalloff(0.001f);
+	Fog->SetStartDistance(2400.f);
+	Fog->SetFogMaxOpacity(1.f);
 
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Material(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
 	BaseMaterial = Material.Object;
@@ -124,6 +133,7 @@ void ALowPolyStage::ShowWorld(const rs::World& World)
 	BuildSections(Ground, rs::SceneBuilder::WorldMesh(World, World.Layout()));
 	Sun->SetLightColor(LowPolyStage::ToLinear(World.light));
 	Fill->SetLightColor(LowPolyStage::ToLinear(World.fog));
+	Fog->SetFogInscatteringColor(LowPolyStage::ToLinear(World.fog));
 }
 
 void ALowPolyStage::Sync(const std::vector<rs::SceneItem>& Items)

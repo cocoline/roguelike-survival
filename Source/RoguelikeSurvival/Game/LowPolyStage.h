@@ -6,6 +6,7 @@
 #include "LowPolyStage.generated.h"
 
 class UDirectionalLightComponent;
+class UExponentialHeightFogComponent;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
 class UProceduralMeshComponent;
@@ -39,6 +40,9 @@ private:
 	TObjectPtr<UDirectionalLightComponent> Fill;
 	UPROPERTY()
 	TObjectPtr<UDirectionalLightComponent> Front;
+	/** Estompe les lointains et remplit le ciel avec la couleur du monde. */
+	UPROPERTY()
+	TObjectPtr<UExponentialHeightFogComponent> Fog;
 	UPROPERTY()
 	TObjectPtr<UMaterialInterface> BaseMaterial;
 	/** Un matériau par couleur, partagé par tous les modèles. */

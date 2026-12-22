@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "RsBattle.h"
 #include "RsLowPoly.h"
 #include <memory>
@@ -24,6 +24,8 @@ public:
 	void Hero(const Content& content, const Profile& profile, const rs::Hero& hero, Vec2 pos, float yaw, float time, std::vector<SceneItem>& out);
 	/** Monstres d'un monde créatif, alignés devant la caméra de l'éditeur. */
 	void Lineup(const World& world, Vec2 center, float time, std::vector<SceneItem>& out);
+	/** Repère de pose de l'éditeur : décor en aperçu dans un cercle (kind vide = gomme). */
+	void Cursor(const std::string& kind, Vec2 pos, float scale, std::vector<SceneItem>& out);
 	/** Sol, relief et décor fusionnés en un seul maillage. */
 	static Mesh WorldMesh(const World& world, const std::vector<PlacedProp>& layout);
 
@@ -37,6 +39,6 @@ private:
 	}
 	const Mesh* CreatureMesh(const Monster& m);
 	const Mesh* ShotMesh(const std::string& model, uint32_t color, int evolution);
-	void HeroParts(const Content& content, const Profile& profile, const rs::Hero& hero, const HeroState& s, std::vector<SceneItem>& out);
+	void HeroParts(const Content& content, const Profile& profile, const rs::Hero& hero, const HeroState& s, float time, std::vector<SceneItem>& out);
 };
 }

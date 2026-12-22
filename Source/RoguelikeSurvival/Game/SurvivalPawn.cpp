@@ -18,6 +18,8 @@ ASurvivalPawn::ASurvivalPawn()
 	Post.AutoExposureBias = 0.f;
 	Post.bOverride_MotionBlurAmount = true;
 	Post.MotionBlurAmount = 0.f;
+	Post.bOverride_ColorSaturation = true;
+	Post.ColorSaturation = FVector4(1.12, 1.12, 1.12, 1.0);
 }
 
 void ASurvivalPawn::SetView(const FVector& Location, const FRotator& Rotation, float FieldOfView)

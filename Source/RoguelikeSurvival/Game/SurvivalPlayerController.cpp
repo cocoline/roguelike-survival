@@ -1,18 +1,39 @@
 ﻿#include "Game/SurvivalPlayerController.h"
 
+#include "Async/Async.h"
 #include "Engine/GameViewportClient.h"
+#include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Game/LowPolyStage.h"
 #include "Game/SurvivalGameInstance.h"
 #include "Game/SurvivalPawn.h"
 #include "InputCoreTypes.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "TextureResource.h"
 #include "UI/SurvivalUI.h"
 
-namespace SurvivalView
+namespace SurvivalInput
 {
-	const FRotator BattleRotation(-57.f, 0.f, 0.f);
-	constexpr int32 MaxPlacedProps = 400;
+	constexpr float StickDeadZone = 0.25f;
+	constexpr size_t IconsPerBatch = 12;
+
+	UTexture2D* MakeTexture(const rs::Image& Image)
+	{
+		UTexture2D* Texture = UTexture2D::CreateTransient(Image.size, Image.size, PF_B8G8R8A8);
+		if (!Texture)
+		{
+			return nullptr;
+		}
+		Texture->SRGB = true;
+		Texture->NeverStream = true;
+		FTexture2DMipMap& Mip = Texture->GetPlatformData()->Mips[0];
+		void* Pixels = Mip.BulkData.Lock(LOCK_READ_WRITE);
+		FMemory::Memcpy(Pixels, Image.bgra.data(), Image.bgra.size());
+		Mip.BulkData.Unlock();
+		Texture->UpdateResource();
+		return Texture;
+	}
 }
 
 ASurvivalPlayerController::ASurvivalPlayerController()
@@ -21,23 +42,22 @@ ASurvivalPlayerController::ASurvivalPlayerController()
 	PrimaryActorTick.bCanEverTick = true;
 }
 
-const rs::Content& ASurvivalPlayerController::GetContent() const { return Game->GameContent; }
-rs::Profile& ASurvivalPlayerController::GetProfile() const { return Game->PlayerProfile; }
-
 void ASurvivalPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
 
-	Game = CastChecked<USurvivalGameInstance>(GetGameInstance());
-	if (Game->GameContent.heroes.empty() || Game->GameContent.worlds.empty())
+	Instance = CastChecked<USurvivalGameInstance>(GetGameInstance());
+	if (Instance->GameContent.heroes.empty() || Instance->GameContent.worlds.empty())
 	{
 		// Données absentes ou illisibles : l'erreur détaillée est déjà dans le journal.
-		Game = nullptr;
+		Instance = nullptr;
 		return;
 	}
 	Stage = GetWorld()->SpawnActor<ALowPolyStage>();
-	ShownHeroId = GetProfile().selectedHero;
-	Brush = GetContent().PropKinds().front();
+	IconMaker = MakeUnique<rs::IconMaker>(Instance->GameContent);
+	Core = MakeUnique<rs::Game>(Instance->GameContent, Instance->PlayerProfile, static_cast<uint64_t>(FDateTime::UtcNow().GetTicks()));
+	Core->save = [this] { Instance->SaveProfile(); };
+	Core->ui.measure = &SSurvivalUI::Measure;
 
 	FInputModeGameAndUI Mode;
 	Mode.SetHideCursorDuringCapture(false);
@@ -49,17 +69,16 @@ void ASurvivalPlayerController::BeginPlay()
 	{
 		Viewport->AddViewportWidgetContent(UI.ToSharedRef(), 10);
 	}
-	ShowHubWorld();
-	Refresh();
+	// La manette doit répondre dès l'ouverture, sans clic préalable dans la fenêtre.
+	FSlateApplication::Get().SetAllUserFocusToGameViewport();
 }
 
 void ASurvivalPlayerController::EndPlay(const EEndPlayReason::Type Reason)
 {
-	if (Battle)
+	if (IconTask.IsValid())
 	{
-		Battle->Abandon();
+		IconTask.Wait();
 	}
-	Save();
 	if (UI)
 	{
 		if (UGameViewportClient* Viewport = GetWorld()->GetGameViewport())
@@ -68,402 +87,256 @@ void ASurvivalPlayerController::EndPlay(const EEndPlayReason::Type Reason)
 		}
 		UI.Reset();
 	}
+	// Détruire la partie en cours enregistre ses gains dans le profil.
+	Core.Reset();
+	if (Instance)
+	{
+		Instance->SaveProfile();
+	}
 	Super::EndPlay(Reason);
 }
 
-void ASurvivalPlayerController::Save()
+bool ASurvivalPlayerController::AnyDown(std::initializer_list<FKey> Keys) const
 {
-	if (Game)
+	for (const FKey& Key : Keys)
 	{
-		Game->SaveProfile();
-	}
-}
-
-void ASurvivalPlayerController::Toast(const FText& Text)
-{
-	Toasts.Add({Text, Clock + 5.0});
-	if (Toasts.Num() > 7)
-	{
-		Toasts.RemoveAt(0);
-	}
-}
-
-FText ASurvivalPlayerController::GetToasts() const
-{
-	FString All;
-	for (const FSurvivalToast& Entry : Toasts)
-	{
-		All += Entry.Text.ToString() + TEXT("\n");
-	}
-	return FText::FromString(All);
-}
-
-const rs::Hero& ASurvivalPlayerController::ShownHero() const
-{
-	const rs::Hero* Hero = GetContent().FindHero(ShownHeroId);
-	return Hero ? *Hero : GetContent().heroes.front();
-}
-
-void ASurvivalPlayerController::ShowHero(const std::string& HeroId)
-{
-	ShownHeroId = HeroId;
-	if (GetProfile().IsUnlocked(HeroId))
-	{
-		GetProfile().selectedHero = HeroId;
-	}
-	Refresh();
-}
-
-rs::World* ASurvivalPlayerController::EditedWorld() const { return GetProfile().FindCustomWorld(EditedWorldId); }
-
-rs::Monster* ASurvivalPlayerController::EditedCreature() const
-{
-	rs::World* World = EditedWorld();
-	if (!World)
-	{
-		return nullptr;
-	}
-	std::vector<rs::Monster>& List = bEditedIsBoss ? World->bosses : World->monsters;
-	return EditedIndex >= 0 && EditedIndex < static_cast<int32>(List.size()) ? &List[static_cast<size_t>(EditedIndex)] : nullptr;
-}
-
-void ASurvivalPlayerController::Open(ESurvivalScreen NewScreen)
-{
-	const bool bWasOnField = Screen == ESurvivalScreen::WorldEditor || Screen == ESurvivalScreen::CreatureEditor || Screen == ESurvivalScreen::Results;
-	const bool bStaysOnField = NewScreen == ESurvivalScreen::WorldEditor || NewScreen == ESurvivalScreen::CreatureEditor || NewScreen == ESurvivalScreen::Battle;
-	if (rs::World* World = EditedWorld(); World && bWasOnField)
-	{
-		rs::SanitizeCustomWorld(*World, GetContent());
-	}
-	if (Screen == ESurvivalScreen::Results && NewScreen != ESurvivalScreen::Results)
-	{
-		Battle.Reset();
-	}
-	Screen = NewScreen;
-	if (bWasOnField && !bStaysOnField)
-	{
-		ShowHubWorld();
-	}
-	if (Screen != ESurvivalScreen::Battle)
-	{
-		// Accessoires ou succès obtenus dans les menus : ils peuvent débloquer des skins.
-		for (const std::string& Name : GetProfile().RefreshUnlocks(GetContent()))
+		if (IsInputKeyDown(Key))
 		{
-			Toast(FText::Format(INVTEXT("Débloqué : {0}"), FText::FromString(ToFString(Name))));
+			return true;
 		}
-		Save();
 	}
-	Refresh();
+	return false;
 }
 
-void ASurvivalPlayerController::ShowHubWorld()
+bool ASurvivalPlayerController::AnyPressed(std::initializer_list<FKey> Keys) const
 {
-	const rs::World* World = GetContent().FindWorld(GetProfile().selectedWorld);
-	Stage->ShowWorld(World ? *World : GetContent().worlds.front());
-}
-
-void ASurvivalPlayerController::StartBattle()
-{
-	rs::Profile& Profile = GetProfile();
-	const rs::Hero* Hero = GetContent().FindHero(Profile.selectedHero);
-	rs::World* Custom = Profile.FindCustomWorld(Profile.selectedWorld);
-	if (Custom)
+	for (const FKey& Key : Keys)
 	{
-		rs::SanitizeCustomWorld(*Custom, GetContent());
-	}
-	const rs::World* World = Custom ? Custom : GetContent().FindWorld(Profile.selectedWorld);
-	if (!Hero || !World || !rs::Battle::Playable(*World) || !(Custom || Profile.IsUnlocked(World->id)))
-	{
-		Toast(INVTEXT("Ce monde a besoin d'au moins un monstre."));
-		return;
-	}
-	Battle = MakeUnique<rs::Battle>(GetContent(), Profile, *Hero, *World, static_cast<uint64>(FDateTime::UtcNow().GetTicks()));
-	Stage->ShowWorld(Battle->world);
-	LastPhase = Battle->phase;
-	bBattlePaused = false;
-	Screen = ESurvivalScreen::Battle;
-	Refresh();
-}
-
-void ASurvivalPlayerController::ChooseCard(int32 Index)
-{
-	if (Battle)
-	{
-		Battle->Choose(Index);
-		Refresh();
-	}
-}
-
-void ASurvivalPlayerController::LeaveMerchant()
-{
-	if (Battle)
-	{
-		Battle->LeaveMerchant();
-		Refresh();
-	}
-}
-
-void ASurvivalPlayerController::SetBattlePaused(bool bPause)
-{
-	bBattlePaused = bPause;
-	Refresh();
-}
-
-void ASurvivalPlayerController::AbandonBattle()
-{
-	if (Battle)
-	{
-		Battle->Abandon();
-	}
-}
-
-void ASurvivalPlayerController::EvolveWeapon(const rs::Weapon& Weapon)
-{
-	if (GetProfile().Evolve(Weapon))
-	{
-		const int32 Evolution = GetProfile().weapons[Weapon.id].evolution;
-		Toast(FText::Format(INVTEXT("Évolution : {0}"), FText::FromString(ToFString(Weapon.evolutions[static_cast<size_t>(Evolution)].name))));
-		if (Battle)
+		if (WasInputKeyJustPressed(Key))
 		{
-			Battle->RefreshStats();
+			return true;
 		}
-		Save();
 	}
-	Refresh();
+	return false;
 }
 
-void ASurvivalPlayerController::EditWorld(const std::string& WorldId)
+void ASurvivalPlayerController::ReadInput(rs::GameInput& Input, float Scale)
 {
-	EditedWorldId = WorldId;
-	EditorCenter = rs::Vec2();
-	RebuildEditedWorld();
-	Open(ESurvivalScreen::WorldEditor);
-}
+	using rs::ui::Button;
+	const bool bTyping = Core->Typing();
+	const auto Axis = [](bool bPositive, bool bNegative) { return (bPositive ? 1.f : 0.f) - (bNegative ? 1.f : 0.f); };
 
-void ASurvivalPlayerController::EditCreature(bool bBoss, int32 Index)
-{
-	bEditedIsBoss = bBoss;
-	EditedIndex = Index;
-	Open(ESurvivalScreen::CreatureEditor);
-}
-
-void ASurvivalPlayerController::RebuildEditedWorld()
-{
-	if (const rs::World* World = EditedWorld())
+	// Manette
+	const rs::Vec2 Stick{GetInputAnalogKeyState(EKeys::Gamepad_LeftX), GetInputAnalogKeyState(EKeys::Gamepad_LeftY)};
+	const float RightStick = GetInputAnalogKeyState(EKeys::Gamepad_RightY);
+	const rs::Vec2 Pad{
+		Axis(AnyDown({EKeys::Gamepad_DPad_Right}), AnyDown({EKeys::Gamepad_DPad_Left})),
+		Axis(AnyDown({EKeys::Gamepad_DPad_Up}), AnyDown({EKeys::Gamepad_DPad_Down}))};
+	const std::pair<Button, FKey> PadButtons[] = {
+		{Button::A, EKeys::Gamepad_FaceButton_Bottom}, {Button::B, EKeys::Gamepad_FaceButton_Right},
+		{Button::X, EKeys::Gamepad_FaceButton_Left}, {Button::Y, EKeys::Gamepad_FaceButton_Top},
+		{Button::LB, EKeys::Gamepad_LeftShoulder}, {Button::RB, EKeys::Gamepad_RightShoulder},
+		{Button::Start, EKeys::Gamepad_Special_Right}};
+	bool bPadUsed = Stick.Len() > SurvivalInput::StickDeadZone || FMath::Abs(RightStick) > SurvivalInput::StickDeadZone || Pad.Len() > 0.f;
+	for (const auto& Entry : PadButtons)
 	{
-		Stage->ShowWorld(*World);
-	}
-}
-
-rs::Vec2 ASurvivalPlayerController::ReadMove() const
-{
-	// ZQSD, WASD, flèches et stick gauche. X = haut de l'écran, Y = droite.
-	const auto Down = [this](std::initializer_list<FKey> Keys)
-	{
-		for (const FKey& Key : Keys)
+		if (WasInputKeyJustPressed(Entry.second))
 		{
-			if (IsInputKeyDown(Key))
-			{
-				return 1.f;
-			}
+			bPadUsed = true;
+			Input.ui.pressed[static_cast<size_t>(Entry.first)] = true;
 		}
-		return 0.f;
-	};
-	rs::Vec2 Move;
-	Move.x = Down({EKeys::Z, EKeys::W, EKeys::Up}) - Down({EKeys::S, EKeys::Down});
-	Move.y = Down({EKeys::D, EKeys::Right}) - Down({EKeys::Q, EKeys::A, EKeys::Left});
-	const rs::Vec2 Stick{GetInputAnalogKeyState(EKeys::Gamepad_LeftY), GetInputAnalogKeyState(EKeys::Gamepad_LeftX)};
-	return Stick.Len() > 0.25f ? Stick : Move;
+	}
+
+	// Clavier : ZQSD, WASD et flèches. Pendant la saisie d'un nom, seules Entrée et Échap commandent.
+	const rs::Vec2 Arrows{Axis(AnyDown({EKeys::Right}), AnyDown({EKeys::Left})), Axis(AnyDown({EKeys::Up}), AnyDown({EKeys::Down}))};
+	rs::Vec2 Letters;
+	if (!bTyping)
+	{
+		Letters = rs::Vec2{Axis(AnyDown({EKeys::D}), AnyDown({EKeys::Q, EKeys::A})), Axis(AnyDown({EKeys::Z, EKeys::W}), AnyDown({EKeys::S}))};
+	}
+	const std::pair<Button, FKey> KeyButtons[] = {
+		{Button::A, EKeys::Enter}, {Button::B, EKeys::Escape}, {Button::X, EKeys::F}, {Button::Y, EKeys::R},
+		{Button::LB, EKeys::C}, {Button::RB, EKeys::V}, {Button::Start, EKeys::P}};
+	bool bKeysUsed = Arrows.Len() > 0.f || Letters.Len() > 0.f || (!bTyping && IsInputKeyDown(EKeys::SpaceBar));
+	for (const auto& Entry : KeyButtons)
+	{
+		if ((!bTyping || Entry.first == Button::A || Entry.first == Button::B) && WasInputKeyJustPressed(Entry.second))
+		{
+			bKeysUsed = true;
+			Input.ui.pressed[static_cast<size_t>(Entry.first)] = true;
+		}
+	}
+	if (UI)
+	{
+		Input.ui.typed = UI->TakeTyped(Input.ui.erase);
+		bKeysUsed |= !Input.ui.typed.empty() || Input.ui.erase;
+	}
+
+	// Souris
+	float MouseX = 0.f, MouseY = 0.f;
+	const bool bMouse = GetMousePosition(MouseX, MouseY);
+	const rs::Vec2 Mouse = bMouse ? rs::Vec2{MouseX / Scale, MouseY / Scale} : rs::Vec2{-1.f, -1.f};
+	Input.ui.mouse = Mouse;
+	Input.ui.mouseDown = IsInputKeyDown(EKeys::LeftMouseButton);
+	Input.ui.mousePressed = WasInputKeyJustPressed(EKeys::LeftMouseButton);
+	Input.ui.wheel = Axis(AnyPressed({EKeys::MouseScrollUp}), AnyPressed({EKeys::MouseScrollDown}));
+	const bool bMouseUsed = bMouse && ((Mouse - LastMouse).Len() > 3.f || Input.ui.mousePressed || Input.ui.wheel != 0.f);
+	LastMouse = Mouse;
+
+	// Le dernier appareil utilisé décide des aides affichées et du curseur.
+	const rs::ui::Device Before = Device;
+	Device = bPadUsed ? rs::ui::Device::Pad : (bKeysUsed ? rs::ui::Device::Keys : (bMouseUsed ? rs::ui::Device::Mouse : Device));
+	if (Device != Before)
+	{
+		SetShowMouseCursor(Device != rs::ui::Device::Pad);
+	}
+	Input.ui.device = Device;
+
+	// Dans l'éditeur de mondes, les lettres déplacent la vue ; ailleurs elles parcourent aussi les menus.
+	rs::Vec2 Nav = Arrows + Pad;
+	if (Core->Current() != rs::Screen::WorldEditor)
+	{
+		Nav += Letters;
+	}
+	if (Stick.Len() > 0.5f)
+	{
+		Nav = Stick;
+	}
+	Input.ui.nav = rs::Vec2{Nav.x, -Nav.y};
+	Input.ui.scroll = FMath::Abs(RightStick) > SurvivalInput::StickDeadZone ? -RightStick : 0.f;
+
+	const rs::Vec2 Move = Stick.Len() > SurvivalInput::StickDeadZone ? Stick : Pad + Arrows + Letters;
+	Input.move = rs::Vec2{Move.y, Move.x};
+	if (Input.move.Len() > 1.f)
+	{
+		Input.move = Input.move.Norm();
+	}
+	Input.dash = AnyDown({EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom});
+
+	FVector Origin, Direction;
+	if (Core->Current() == rs::Screen::WorldEditor && DeprojectMousePositionToWorld(Origin, Direction) && Direction.Z < -0.01)
+	{
+		const FVector Hit = Origin - Direction * (Origin.Z / Direction.Z);
+		Input.aiming = true;
+		Input.ground = rs::Vec2{static_cast<float>(Hit.X), static_cast<float>(Hit.Y)};
+	}
 }
 
 void ASurvivalPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
-	if (!Game || !Stage)
+	int32 Width = 0, Height = 0;
+	GetViewportSize(Width, Height);
+	if (!Core || !Stage || Width <= 0 || Height <= 0)
 	{
 		return;
 	}
-	Clock += DeltaTime;
-	Toasts.RemoveAll([this](const FSurvivalToast& Entry) { return Entry.Until < Clock; });
+	const float Scale = SSurvivalUI::ScaleFor(static_cast<float>(Width), static_cast<float>(Height));
 
-	Items.clear();
-	if (Screen == ESurvivalScreen::Battle || Screen == ESurvivalScreen::Results)
-	{
-		TickBattle(DeltaTime);
-	}
-	else if (Screen == ESurvivalScreen::WorldEditor || Screen == ESurvivalScreen::CreatureEditor)
-	{
-		TickEditor(DeltaTime);
-	}
-	else
-	{
-		TickHub();
-	}
-	Stage->Sync(Items);
+	rs::GameInput Input;
+	ReadInput(Input, Scale);
+	Core->Frame(Input, DeltaTime, static_cast<float>(Width) / Scale, static_cast<float>(Height) / Scale);
 
-	if (bRefresh && UI)
+	if (ShownRevision != Core->stageRevision)
 	{
-		bRefresh = false;
-		UI->Rebuild();
-		FSlateApplication::Get().SetAllUserFocusToGameViewport();
+		ShownRevision = Core->stageRevision;
+		Stage->ShowWorld(Core->stage);
 	}
-}
-
-void ASurvivalPlayerController::SetView(const FVector& Location, const FRotator& Rotation, float FieldOfView)
-{
+	Stage->Sync(Core->items);
 	if (ASurvivalPawn* View = GetPawn<ASurvivalPawn>())
 	{
-		View->SetView(Location, Rotation, FieldOfView);
+		const rs::Camera& Camera = Core->camera;
+		View->SetView(FVector(Camera.at.x, Camera.at.y, Camera.at.z), FRotator(FMath::RadiansToDegrees(Camera.pitch), FMath::RadiansToDegrees(Camera.yaw), 0.f), Camera.fov);
+	}
+	if (UI)
+	{
+		UI->SetTyping(Core->Typing());
+	}
+	ReceiveIcons();
+	RequestIcons(Scale);
+
+	if (Core->quit)
+	{
+		Core->quit = false;
+		UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false);
 	}
 }
 
-void ASurvivalPlayerController::TickHub()
+const FSlateBrush* ASurvivalPlayerController::FindIcon(const std::string& Key) const
 {
-	// Le héros affiché pose à droite de l'écran, le menu occupe la gauche.
-	const float Yaw = rs::kPi + 0.35f * FMath::Sin(Clock * 0.6f);
-	Scene.Hero(GetContent(), GetProfile(), ShownHero(), rs::Vec2(), Yaw, Clock, Items);
-	SetView(FVector(-430.f, -130.f, 175.f), FRotator(-10.f, 0.f, 0.f), 60.f);
+	const auto Found = Icons.find(Key);
+	return Found != Icons.end() && Found->second.Brush.GetResourceObject() ? &Found->second.Brush : nullptr;
 }
 
-void ASurvivalPlayerController::TickEditor(float DeltaTime)
+void ASurvivalPlayerController::ReceiveIcons()
 {
-	rs::World* World = EditedWorld();
-	if (!World)
+	if (!IconTask.IsValid() || !IconTask.IsReady())
 	{
-		Open(ESurvivalScreen::Creative);
 		return;
 	}
-	if (Screen == ESurvivalScreen::CreatureEditor)
+	const std::vector<rs::Image> Images = IconTask.Get();
+	IconTask = TFuture<std::vector<rs::Image>>();
+	for (size_t Index = 0; Index < Images.size(); ++Index)
 	{
-		if (const rs::Monster* Creature = EditedCreature())
+		FIcon& Icon = Icons[IconBatch[Index].first];
+		// Une image vide est mémorisée aussi, pour ne pas la redemander à chaque image.
+		Icon.Size = IconBatch[Index].second;
+		UTexture2D* Texture = Images[Index].size > 0 ? SurvivalInput::MakeTexture(Images[Index]) : nullptr;
+		if (Texture)
 		{
-			rs::World Only;
-			Only.bosses.push_back(*Creature);
-			Scene.Lineup(Only, rs::Vec2{-250.f, 480.f}, Clock, Items);
-			const float Distance = 260.f + 210.f * Creature->size;
-			SetView(FVector(-Distance, -0.32f * Distance, 0.75f * Distance), FRotator(-28.f, 0.f, 0.f), 60.f);
-		}
-		return;
-	}
-	EditorCenter += ReadMove() * (1400.f * DeltaTime);
-	if (EditorCenter.Len() > rs::kArenaRadius)
-	{
-		EditorCenter = EditorCenter.Norm() * rs::kArenaRadius;
-	}
-	SetView(FVector(EditorCenter.x - 1250.f, EditorCenter.y - 350.f, 2100.f), FRotator(-59.f, 0.f, 0.f), 70.f);
-	Scene.Lineup(*World, rs::Vec2(), Clock, Items);
-
-	if (!WasInputKeyJustPressed(EKeys::LeftMouseButton))
-	{
-		return;
-	}
-	FVector Origin, Direction;
-	if (!DeprojectMousePositionToWorld(Origin, Direction) || Direction.Z > -0.01)
-	{
-		return;
-	}
-	const FVector Hit = Origin - Direction * (Origin.Z / Direction.Z);
-	const rs::Vec2 At{static_cast<float>(Hit.X), static_cast<float>(Hit.Y)};
-	std::vector<rs::PlacedProp>& Placed = World->placed;
-	if (bEraser)
-	{
-		size_t Best = Placed.size();
-		float BestDistance = 200.f;
-		for (size_t Index = 0; Index < Placed.size(); ++Index)
-		{
-			const float Distance = (Placed[Index].pos - At).Len();
-			if (Distance < BestDistance)
+			if (UObject* Old = Icon.Brush.GetResourceObject())
 			{
-				BestDistance = Distance;
-				Best = Index;
+				IconTextures.Remove(CastChecked<UTexture2D>(Old));
 			}
+			IconTextures.Add(Texture);
+			Icon.Brush.SetResourceObject(Texture);
+			Icon.Brush.DrawAs = ESlateBrushDrawType::Image;
 		}
-		if (Best == Placed.size())
-		{
-			return;
-		}
-		Placed.erase(Placed.begin() + static_cast<std::ptrdiff_t>(Best));
 	}
-	else
-	{
-		if (At.Len() > rs::kArenaRadius - 100.f || At.Len() < 250.f)
-		{
-			Toast(INVTEXT("Impossible ici : le centre et les bords doivent rester libres."));
-			return;
-		}
-		if (Placed.size() >= SurvivalView::MaxPlacedProps)
-		{
-			Toast(INVTEXT("Limite de 400 décors atteinte."));
-			return;
-		}
-		Placed.push_back({Brush, At, FMath::FRandRange(0.f, 2.f * rs::kPi), BrushScale});
-	}
-	RebuildEditedWorld();
+	IconBatch.clear();
 }
 
-void ASurvivalPlayerController::TickBattle(float DeltaTime)
+void ASurvivalPlayerController::RequestIcons(float Scale)
 {
-	if (!Battle)
+	if (IconTask.IsValid())
 	{
 		return;
 	}
-	if (Screen == ESurvivalScreen::Battle)
+	for (const rs::ui::Cmd& Cmd : Core->ui.cmds)
 	{
-		if (WasInputKeyJustPressed(EKeys::Escape) || WasInputKeyJustPressed(EKeys::P) || WasInputKeyJustPressed(EKeys::Gamepad_Special_Right))
+		if (Cmd.kind != rs::ui::CmdKind::Image)
 		{
-			SetBattlePaused(!bBattlePaused);
+			continue;
 		}
-		if (!bBattlePaused)
+		// Trois tailles suffisent : la carte graphique réduit ensuite au plus d'un facteur deux.
+		const float Pixels = FMath::Min(Cmd.r.w, Cmd.r.h) * Scale;
+		const int Size = Cmd.text.rfind("fx:", 0) == 0 || Pixels > 128.f ? 256 : (Pixels > 64.f ? 128 : 64);
+		const auto Found = Icons.find(Cmd.text);
+		if (Found != Icons.end() && Found->second.Size >= Size)
 		{
-			rs::BattleInput Input;
-			Input.move = ReadMove();
-			Input.dash = IsInputKeyDown(EKeys::SpaceBar) || IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom);
-			Battle->Tick(DeltaTime, Input);
-			HandleEvents();
+			continue;
 		}
-		if (Battle->phase != LastPhase || Battle->NearMerchant() != bNearMerchant)
+		const auto Same = std::find_if(IconBatch.begin(), IconBatch.end(), [&Cmd](const FIconRequest& Request) { return Request.first == Cmd.text; });
+		if (Same != IconBatch.end())
 		{
-			LastPhase = Battle->phase;
-			bNearMerchant = Battle->NearMerchant();
-			Refresh();
+			Same->second = FMath::Max(Same->second, Size);
 		}
-		if (Battle->phase == rs::Phase::Over)
+		else if (IconBatch.size() < SurvivalInput::IconsPerBatch)
 		{
-			Screen = ESurvivalScreen::Results;
-			bBattlePaused = false;
-			Save();
-			Refresh();
+			IconBatch.emplace_back(Cmd.text, Size);
 		}
 	}
-	Scene.Battle(*Battle, Items);
-	SetView(FVector(Battle->hero.pos.x - 980.f, Battle->hero.pos.y, 1560.f), SurvivalView::BattleRotation, 68.f);
-}
-
-void ASurvivalPlayerController::HandleEvents()
-{
-	for (const rs::BattleEvent& Event : Battle->TakeEvents())
+	if (IconBatch.empty())
 	{
-		const FText Name = FText::FromString(ToFString(Event.name));
-		switch (Event.kind)
-		{
-		case rs::EventKind::HeroLevel: Toast(FText::Format(INVTEXT("{0} passe niveau {1} (+1 point de compétence)"), Name, Event.value)); break;
-		case rs::EventKind::HeroEvolved: Toast(FText::Format(INVTEXT("ÉVOLUTION {1} : {0} !"), Name, Event.value)); break;
-		case rs::EventKind::WeaponLevel: Toast(FText::Format(INVTEXT("{0} : niveau {1}"), Name, Event.value)); break;
-		case rs::EventKind::WeaponBlocked: Toast(FText::Format(INVTEXT("{0} bloqué au niveau {1} : voyez le forgeron !"), Name, Event.value)); break;
-		case rs::EventKind::Unlocked: Toast(FText::Format(INVTEXT("Débloqué : {0}"), Name)); break;
-		case rs::EventKind::BossSpawn: Toast(FText::Format(INVTEXT("BOSS : {0}"), Name)); break;
-		case rs::EventKind::Loot:
-			if (const rs::Resource* Resource = GetContent().FindResource(Event.name); Resource && Resource->rarity == 2)
-			{
-				Toast(FText::Format(INVTEXT("Ultra rare ! {0} ×{1}"), FText::FromString(ToFString(Resource->name)), Event.value));
-			}
-			break;
-		case rs::EventKind::WaveCleared: Save(); break;
-		case rs::EventKind::Revived: Toast(INVTEXT("Résurrection !")); break;
-		case rs::EventKind::WaveStart:
-		case rs::EventKind::HeroHit:
-		case rs::EventKind::Died:
-			break;
-		}
+		return;
 	}
+	IconTask = Async(EAsyncExecution::ThreadPool, [Maker = IconMaker.Get(), Batch = IconBatch]
+	{
+		std::vector<rs::Image> Images;
+		for (const FIconRequest& Request : Batch)
+		{
+			Images.push_back(Maker->Draw(Request.first, Request.second));
+		}
+		return Images;
+	});
 }

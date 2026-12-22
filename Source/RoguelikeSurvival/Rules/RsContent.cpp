@@ -1,4 +1,6 @@
-#include "RsContent.h"
+﻿#include "RsContent.h"
+#include "RsLowPoly.h"
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <set>
@@ -144,6 +146,20 @@ uint32_t ParseColor(const std::string& hex)
 const char* BehaviorId(Behavior b) { return b == Behavior::Invalid ? "chaser" : kBehaviorIds[static_cast<int>(b)]; }
 const char* AttackId(Attack a) { return a == Attack::Invalid ? "slam" : kAttackIds[static_cast<int>(a)]; }
 
+bool Flies(const std::string& body)
+{
+	for (const char* b : {"bat", "bird", "mosquito", "ghost", "jellyfish", "eye", "drone"}) if (body == b) return true;
+	return false;
+}
+const char* Content::StatId(Stat s) { return kStatIds[static_cast<size_t>(s)]; }
+const char* Content::ParamId(Param p) { return kParamIds[static_cast<size_t>(p)]; }
+std::string Content::SymbolOf(const StatBlock& s, const ParamMods* weapon)
+{
+	if (weapon) for (size_t i = 0; i < weapon->add.v.size(); ++i) if (weapon->add.v[i] != 0 || weapon->mul.v[i] != 1) return kParamIds[i];
+	for (size_t i = 0; i < s.v.size(); ++i) if (s.v[i] != 0) return kStatIds[i];
+	return {};
+}
+
 float PropRadius(const std::string& kind)
 {
 	static const std::map<std::string, float> radii = {
@@ -245,7 +261,11 @@ bool Content::Load(const std::function<std::string(const char*)>& readFile)
 	for (const auto& j : open("worlds").Items()) worlds.push_back(ReadWorld(j, &errors));
 	for (const auto& j : open("weapons").Items()) weapons.push_back(ReadWeapon(j, &errors));
 	for (const auto& j : open("resources").Items())
-		resources.push_back({j["id"].S(), j["name"].S(), j["source"].S(), j["world"].S(), IndexOf(kRarityIds, j["rarity"].S()), ParseColor(j["color"].S())});
+	{
+		Resource r{j["id"].S(), j["name"].S(), j["source"].S(), j["world"].S(), j["shape"].S(), IndexOf(kRarityIds, j["rarity"].S()), ParseColor(j["color"].S())};
+		if (const Monster* m = FindMonster(r.source)) r.second = m->color2 == r.color ? m->color1 : m->color2;
+		resources.push_back(r);
+	}
 	for (const auto& j : open("accessories").Items())
 	{
 		Accessory a;
@@ -341,7 +361,8 @@ void Content::CheckRules()
 	expect(weapons.size() == 20, "20 armes ou sorts communs attendus");
 	expect(worlds.size() == 10, "10 mondes attendus");
 	int freeHeroes = 0, freeWorlds = 0;
-	for (const Resource& r : resources) { unique(r.id); expect(r.rarity >= 0, r.id + " : rareté inconnue"); }
+	const auto known = [](const std::vector<std::string>& names, const std::string& name) { return std::find(names.begin(), names.end(), name) != names.end(); };
+	for (const Resource& r : resources) { unique(r.id); expect(r.rarity >= 0, r.id + " : rareté inconnue"); expect(known(models::ItemShapes(), r.shape), r.id + " : forme inconnue " + r.shape); }
 	for (const Weapon& w : weapons)
 	{
 		weaponRules(w);
@@ -381,6 +402,7 @@ void Content::CheckRules()
 		const auto creature = [&](const Monster& m, bool boss)
 		{
 			unique(m.id);
+			expect(known(models::CreatureBodies(), m.body), m.id + " : corps inconnu " + m.body);
 			expect(m.IsBoss() == boss && (!boss || !m.attacks.empty()), m.id + " : comportement incohérent");
 			for (int i = 0; i < 3; ++i)
 			{

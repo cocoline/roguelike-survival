@@ -1,54 +1,45 @@
 ﻿#pragma once
 
 #include "CoreMinimal.h"
-#include "Rules/RsProfile.h"
-#include "Widgets/SCompoundWidget.h"
+#include "Input/Events.h"
+#include "Input/Reply.h"
+#include "Rules/RsUi.h"
+#include "Styling/SlateBrush.h"
+#include "Widgets/SLeafWidget.h"
 
 class ASurvivalPlayerController;
-class SHorizontalBox;
-class SScrollBox;
-class SVerticalBox;
-enum class ESurvivalScreen : uint8;
 
-/** Toute l'interface du jeu, en Slate : aucun asset UMG. Rebuild() reconstruit l'écran courant. */
-class SSurvivalUI : public SCompoundWidget
+/** Dessine la liste de commandes produite par rs::ui et reçoit le texte tapé pendant la saisie d'un nom. */
+class SSurvivalUI : public SLeafWidget
 {
 public:
 	SLATE_BEGIN_ARGS(SSurvivalUI) {}
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs, ASurvivalPlayerController* InOwner);
-	void Rebuild();
+
+	/** Pendant la saisie, l'élément prend le clavier ; sinon il laisse tout passer au jeu. */
+	void SetTyping(bool bInTyping);
+	/** Texte tapé depuis le dernier appel, et nombre d'effacements. */
+	std::string TakeTyped(bool& bOutErase);
+
+	/** Largeur d'un texte, dans l'unité de rs::ui. */
+	static float Measure(const std::string& Text, float Size, bool bBold);
+	/** Unités de rs::ui -> pixels, pour un écran donné. */
+	static float ScaleFor(float Width, float Height) { return FMath::Max(0.1f, FMath::Min(Height / 1080.f, Width / 1760.f)); }
+
+	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
+	virtual FVector2D ComputeDesiredSize(float LayoutScaleMultiplier) const override;
+	virtual bool SupportsKeyboardFocus() const override { return bTyping; }
+	// Par défaut un élément actif garde les flèches et la manette pour lui : ici, tout doit revenir au jeu.
+	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override { return FReply::Unhandled(); }
+	virtual FReply OnAnalogValueChanged(const FGeometry& MyGeometry, const FAnalogInputEvent& InAnalogInputEvent) override { return FReply::Unhandled(); }
+	virtual FReply OnKeyChar(const FGeometry& MyGeometry, const FCharacterEvent& InCharacterEvent) override;
 
 private:
 	TWeakObjectPtr<ASurvivalPlayerController> Owner;
-	/** Conserve la position de défilement d'une reconstruction à l'autre. */
-	TArray<TSharedPtr<SScrollBox>> Scrolls;
-	TArray<float> OldOffsets;
-	ESurvivalScreen LastScreen;
-	int32 CreatureRarity = 0;
-
-	const rs::Content& Content() const;
-	rs::Profile& Profile() const;
-
-	TSharedRef<SWidget> Scroll(const TSharedRef<SWidget>& Inner);
-	TSharedRef<SWidget> Page(const FText& Title, const TSharedRef<SWidget>& Body, ESurvivalScreen Back, float Width);
-	TSharedRef<SWidget> BuildHome();
-	TSharedRef<SWidget> BuildPlay();
-	TSharedRef<SWidget> BuildHeroes();
-	TSharedRef<SWidget> BuildSkills();
-	TSharedRef<SWidget> BuildForge(ESurvivalScreen Back);
-	TSharedRef<SWidget> BuildShop();
-	TSharedRef<SWidget> BuildResources();
-	TSharedRef<SWidget> BuildCreative();
-	TSharedRef<SWidget> BuildWorldEditor();
-	TSharedRef<SWidget> BuildCreatureEditor();
-	TSharedRef<SWidget> BuildBattle();
-	TSharedRef<SWidget> BuildHud();
-	TSharedRef<SWidget> BuildCards();
-	TSharedRef<SWidget> BuildResults();
-	TSharedRef<SWidget> WeaponCard(const rs::Weapon& Weapon);
-	TSharedRef<SWidget> CreatureList(bool bBoss);
-	TSharedRef<SWidget> Wallet();
-	TSharedRef<SWidget> UnlockLine(const rs::Condition& Condition);
+	mutable FSlateBrush BoxBrush;
+	std::string Typed;
+	bool bTyping = false;
+	bool bErase = false;
 };

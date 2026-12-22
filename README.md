@@ -2,10 +2,12 @@
 
 Roguelike survival low poly pour Unreal Engine 5 (C++). Vagues infinies, un boss toutes les 5 vagues, la partie s'arrête à la mort du héros.
 
-![Combat en forêt](Docs/foret.png)
-![Les dix héros, avec skins, accessoires et évolutions](Docs/heros.png)
+![Menu principal](Docs/menu.png)
+![Combat en forêt](Docs/combat.png)
+![Le forgeron](Docs/forgeron.png)
+![Les boss](Docs/boss.png)
 
-Ces images sont produites par `Tests/Preview.cpp`, un petit moteur de rendu qui affiche les vraies scènes du jeu sans Unreal. L'éclairage dans Unreal sera un peu différent.
+Ces images sont produites par `Tests/Preview.cpp`, un petit moteur de rendu qui affiche les vrais écrans et les vraies scènes du jeu sans Unreal. L'éclairage dans Unreal sera un peu différent. D'autres aperçus sont dans `Docs/`.
 
 ## Lancer le jeu
 
@@ -14,13 +16,24 @@ Il faut Unreal Engine 5 (projet associé à la 5.7) et un compilateur C++ (Visua
 1. Double-cliquer sur `RoguelikeSurvival.uproject` et accepter de compiler le module. Pour une autre version 5.x : clic droit > *Switch Unreal Engine version*.
 2. Cliquer sur *Play*. Il n'y a aucune carte à ouvrir : décor, lumière, modèles et interface sont créés par le code.
 
-| Action | Clavier | Manette |
-|---|---|---|
-| Se déplacer | ZQSD, WASD ou flèches | Stick gauche |
-| Ruée (invulnérable un instant) | Espace | A / Croix |
-| Pause | P ou Échap (Échap arrête le jeu dans l'éditeur) | Start |
+Tout le jeu se joue au choix à la manette, au clavier ou à la souris, menus et mode créatif compris. Les aides à l'écran suivent le dernier appareil utilisé.
 
-Les attaques sont automatiques. Les menus se jouent à la souris.
+| Action | Manette | Clavier |
+|---|---|---|
+| Se déplacer, parcourir les menus | Stick gauche ou croix | ZQSD, WASD ou flèches |
+| Valider | A | Entrée (ou clic) |
+| Retour | B | Échap |
+| Ruée (invulnérable un instant) | A | Espace |
+| Parler au forgeron, passer à la vague suivante | A, Y | Entrée, R |
+| Changer d'onglet, de monde ou de décor | LB / RB | C / V |
+| Action secondaire (terrain, réinitialiser...) | X | F |
+| Pause, lancer la partie | Start | P |
+| Faire défiler | Stick droit | Molette |
+
+Les attaques sont automatiques. Un clavier à l'écran permet de nommer mondes et créatures sans quitter la manette.
+
+- Unreal reconnaît d'office les manettes Xbox et compatibles XInput. Une manette PlayStation passe par Steam (*Entrée Steam*) ou un outil équivalent.
+- Dans l'éditeur Unreal, Échap arrête l'aperçu : utiliser le bouton « Retour » à l'écran, ou lancer en *Standalone Game*.
 
 ## Contenu et règles
 
@@ -40,10 +53,12 @@ Seuls Aldric, son premier skin (comme celui de chaque héros) et la Forêt d'Ém
 | Dossier | Rôle |
 |---|---|
 | `Content/Data/*.json` | Tout le contenu : héros, armes, mondes, ressources, accessoires, textes. Modifiable sans recompiler. |
-| `Source/RoguelikeSurvival/Rules` | Règles, combat, progression, sauvegarde et modèles low poly, en C++ standard sans dépendance à Unreal. |
-| `Source/RoguelikeSurvival/Game` | Couche Unreal : affichage, caméra, entrées, sauvegarde sur disque. |
-| `Source/RoguelikeSurvival/UI` | Interface Slate. |
-| `Tests` | Tests des règles, simulateur d'équilibrage, aperçus. |
+| `Source/RoguelikeSurvival/Rules` | Règles, combat, progression, sauvegarde, modèles low poly, icônes, écrans et navigation, en C++ standard sans dépendance à Unreal. |
+| `Source/RoguelikeSurvival/Game` | Couche Unreal : affichage 3D, caméra, manette, clavier, souris, sauvegarde sur disque. |
+| `Source/RoguelikeSurvival/UI` | Dessin de l'interface avec Slate. |
+| `Tests` | Tests des règles et de l'interface, simulateur d'équilibrage, aperçus. |
+
+Chaque icône est rendue pendant le jeu à partir du modèle 3D de l'objet (`RsIcons`) : ajouter une arme, une ressource ou un monstre dans les données suffit pour avoir son image partout.
 
 Les données sont contrôlées au chargement (nombre de héros, unicité des ressources, coûts, conditions...). Les erreurs apparaissent dans l'*Output Log*, catégorie `LogSurvival`.
 
@@ -53,4 +68,4 @@ Les données sont contrôlées au chargement (nombre de héros, unicité des res
 cmake -S Tests -B Tests/build && cmake --build Tests/build -j && ctest --test-dir Tests/build --output-on-failure
 ```
 
-`Tests/build/balance 60` simule 60 parties avec un joueur automatique, utile après un changement de données. `Tests/build/preview heroes sortie.ppm` génère un aperçu.
+`Tests/build/balance 60` simule 60 parties avec un joueur automatique, utile après un changement de données. `Tests/build/preview heroes sortie.ppm` génère un aperçu, `Tests/build/preview ui:forge sortie.ppm` celui d'un écran (à terminer avec `Tests/compose.py`).

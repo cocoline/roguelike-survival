@@ -1,4 +1,4 @@
-#include "RsBattle.h"
+﻿#include "RsBattle.h"
 
 namespace rs
 {
@@ -20,7 +20,6 @@ float WaveDamage(int wave)
 	const float w = static_cast<float>(wave - 1);
 	return (1.f + .09f * w) * std::pow(1.03f, std::max(0.f, w - 19.f));
 }
-bool Flies(const std::string& body) { return body == "bat" || body == "ghost" || body == "eye"; }
 
 /** Décalage angulaire du tir i parmi n, réparti sur un éventail (ou un cercle complet). */
 float Fan(int i, int n, float arcDegrees, float minimumStep)

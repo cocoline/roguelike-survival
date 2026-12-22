@@ -1,6 +1,8 @@
 // Rendu logiciel des vraies scènes du jeu, sans moteur. Usage : preview <scene> <sortie.ppm>
-// scènes : heroes, monsters, props, battle:<monde>:<graine>:<vague>:<heros>
+// scènes : heroes, monsters, bosses, props, icons:<items|weapons|symbols|mobs|heroes|worlds|gear>, battle:<monde>:<graine>:<vague>:<heros>,
+// ui:<écran> (écrit aussi <sortie>.ui, à composer avec Tests/compose.py)
 #include "Common.h"
+#include "RsGame.h"
 #include <cstdlib>
 using namespace rs;
 
@@ -71,9 +73,9 @@ int main(int argc, char** argv)
 {
 	if (argc < 3) return 1;
 	const std::string what = argv[1];
-	Content content;
+	static Content content;
 	content.Load(ReadData);
-	Profile p;
+	static Profile p;
 	p.Prepare(content);
 	for (const Hero& h : content.heroes) for (const Skin& s : h.skins) p.unlocked.insert(s.id);
 	Renderer r;
@@ -94,17 +96,118 @@ int main(int argc, char** argv)
 				if (row == 1 && what == "heroes") for (size_t s = 0; s < 3; ++s) { const Accessory& a = content.accessories[static_cast<size_t>(k) + s * 10]; p.accessories.insert(a.id); p.heroes[h.id].equipment[a.slot] = a.id; }
 				else p.heroes[h.id].equipment.clear();
 				scene.Hero(content, p, h, {}, kPi, 1, items);
-				for (size_t i = items.size() - 4; i < items.size(); ++i) items[i].pos = items[i].pos + Vec3{(1.f - static_cast<float>(row)) * -20, (static_cast<float>(k) - 4.5f) * 135, static_cast<float>(1 - row) * 235};
+				for (size_t i = items.size() - 6; i < items.size(); ++i) items[i].pos = items[i].pos + Vec3{(1.f - static_cast<float>(row)) * -20, (static_cast<float>(k) - 4.5f) * 135, static_cast<float>(1 - row) * 235};
 			}
 	}
-	else if (what == "monsters")
+	else if (what == "monsters" || what == "bosses")
 	{
+		const bool boss = what == "bosses";
 		r.Clear(0x6d86a0);
-		r.Look({-2100, 0, 1500}, 0, -.6f, 58);
-		for (size_t w = 0; w < 10; ++w)
+		r.Look({-2300, 0, 1150}, 0, -.46f, 48);
+		size_t n = 0;
+		for (const World& w : content.worlds)
+			for (const Monster& m : boss ? w.bosses : w.monsters)
+			{
+				const float col = static_cast<float>(n % 10), row = static_cast<float>(n / 10);
+				show(models::Creature(m.body, m.color1, m.color2, boss), {(boss ? 350.f : 750.f) - (boss ? 420.f : 330.f) * row, (col - 4.5f) * (boss ? 205.f : 200.f), 0}, kPi * .92f, boss ? 1 : .85f);
+				++n;
+			}
+	}
+	else if (what.rfind("icons:", 0) == 0)
+	{
+		std::vector<std::string> keys;
+		const std::string set = what.substr(6);
+		if (set == "items") for (const Resource& x : content.resources) keys.push_back("res:" + x.id);
+		if (set == "weapons") { for (const Weapon& w : content.weapons) for (int e = 0; e < 5; ++e) keys.push_back("weapon:" + w.id + ":" + std::to_string(e)); for (const Hero& h : content.heroes) for (int e = 0; e < 5; ++e) keys.push_back("weapon:" + h.weapon.id + ":" + std::to_string(e)); }
+		if (set == "symbols") for (const auto& x : models::Symbols()) keys.push_back("sym:" + x);
+		if (set == "gear") { for (const Accessory& a : content.accessories) keys.push_back("acc:" + a.id); for (const Boon& b : content.boons) keys.push_back("boon:" + b.id); }
+		if (set == "worlds") { for (const World& w : content.worlds) keys.push_back("world:" + w.id); for (const auto& k : content.PropKinds()) keys.push_back("prop:" + k); }
+		if (set == "heroes") for (const Hero& h : content.heroes) for (const Skin& s : h.skins) keys.push_back("bust:" + h.id + ":" + s.id + ":0");
+		if (set == "mobs") for (const World& w : content.worlds) { for (const Monster& m : w.monsters) keys.push_back(IconMaker::MonsterKey(m)); for (const Monster& m : w.bosses) keys.push_back(IconMaker::MonsterKey(m)); }
+		int cell = 200;
+		while ((Renderer::W / cell) * (Renderer::H / cell) < static_cast<int>(keys.size())) --cell;
+		r.Clear(0x3a3560);
+		IconMaker icons(content);
+		for (size_t k = 0; k < keys.size(); ++k)
 		{
-			for (size_t k = 0; k < 5; ++k) { const Monster& m = content.worlds[w].monsters[k]; show(models::Creature(m.body, m.color1, m.color2, false), {700 - 175.f * static_cast<float>(w), -1080 + 210.f * static_cast<float>(k), 0}, kPi * .9f, m.size); }
-			for (size_t k = 0; k < 3; ++k) { const Monster& m = content.worlds[w].bosses[k]; show(models::Creature(m.body, m.color1, m.color2, true), {700 - 175.f * static_cast<float>(w), 130 + 340.f * static_cast<float>(k), 0}, kPi * .9f, m.size * .42f); }
+			const Image image = icons.Draw(keys[k], cell - 4);
+			if (!image.size) { std::printf("icône vide : %s\n", keys[k].c_str()); continue; }
+			const int ox = static_cast<int>(k) % (Renderer::W / cell) * cell + 2, oy = static_cast<int>(k) / (Renderer::W / cell) * cell + 2;
+			for (int y = 0; y < image.size; ++y)
+				for (int x = 0; x < image.size; ++x)
+				{
+					const uint8_t* src = &image.bgra[static_cast<size_t>((y * image.size + x) * 4)];
+					uint8_t* dst = &r.rgb[static_cast<size_t>(((oy + y) * Renderer::W + ox + x) * 3)];
+					for (int c = 0; c < 3; ++c) dst[c] = static_cast<uint8_t>((src[2 - c] * src[3] + dst[c] * (255 - src[3])) / 255);
+				}
+		}
+	}
+	else if (what.rfind("ui:", 0) == 0)
+	{
+		// Profil avancé, puis quelques images de jeu réelles jusqu'à l'écran demandé.
+		const std::string name = what.substr(3);
+		p.gold = 48250;
+		for (const Resource& x : content.resources) if (x.name.size() % 3) p.resources[x.id] = static_cast<int>(x.name.size()) * (3 - x.rarity) * 4;
+		for (size_t k = 0; k < 6; ++k) { p.unlocked.insert(content.heroes[k].id); p.unlocked.insert(content.worlds[k].id); p.heroes[content.heroes[k].id].level = 47 - 7 * static_cast<int>(k); }
+		for (const Hero& h : content.heroes) for (size_t k = 5; k < 10; ++k) p.unlocked.erase(h.skins[k].id);
+		int k = 0;
+		for (auto& x : p.weapons) { x.second.evolution = k % 4; x.second.level = k % 3 ? x.second.Cap() - 7 : x.second.Cap(); x.second.xp = 40 * k; ++k; }
+		for (size_t j = 0; j < 30; j += 2) p.accessories.insert(content.accessories[j].id);
+		const Hero& hero = content.heroes[name.size() % 6];
+		for (int j = 0; j < 4; ++j) p.Learn(hero, hero.tree[0]);
+		p.heroes[hero.id].equipment["dos"] = content.accessories[12].id;
+		for (size_t j = 1; j < 5; ++j) { World& w = p.CreateWorld(content.worlds[j], content); w.name = "Mon monde " + std::to_string(j); w.placed = content.worlds[j].Layout(); w.monsters.assign(content.worlds[j].monsters.begin(), content.worlds[j].monsters.begin() + 3); w.bosses.assign(content.worlds[j].bosses.begin(), content.worlds[j].bosses.begin() + 1); }
+		static Game game(content, p, 7); // garde ses maillages en vie jusqu'au rendu final
+		game.ShowHero(hero.id);
+		const auto step = [&](int frames, int button = -1, Vec2 nav = {}, bool fight = false)
+		{
+			for (int f = 0; f < frames; ++f)
+			{
+				GameInput in;
+				in.ui.device = name.back() == '_' ? ui::Device::Mouse : ui::Device::Pad;
+				if (f == 0 && button >= 0) in.ui.pressed[static_cast<size_t>(button)] = true;
+				if (f == 0) in.ui.nav = nav;
+				if (fight) { const Battle& b = *game.CurrentBattle(); in.move = Bot(b).move; if (b.phase == Phase::Choosing && f % 20 == 0) in.ui.pressed[0] = true; if (b.phase == Phase::Merchant && f % 20 == 0) in.ui.pressed[3] = true; const_cast<Battle&>(b).hero.hp = b.hero.maxHp * .72f; }
+				game.Frame(in, 1.f / 60, 1920, 1080);
+			}
+		};
+		const std::map<std::string, Screen> direct = {{"home", Screen::Home}, {"play", Screen::Play}, {"heroes", Screen::Heroes}, {"skins", Screen::Heroes}, {"gear", Screen::Heroes}, {"skills", Screen::Heroes}, {"forge", Screen::Forge}, {"shop", Screen::Shop}, {"bag", Screen::Bag}, {"creative", Screen::Creative}};
+		step(3);
+		if (direct.count(name)) game.Open(direct.at(name));
+		if (name.rfind("world", 0) == 0) game.EditWorld(p.customWorlds.front().id);
+		if (name.rfind("creature", 0) == 0) { game.EditWorld(p.customWorlds.front().id); game.EditCreature(name.size() % 2 == 0, 0); }
+		step(3);
+		const int tabs = name == "skins" ? 1 : (name == "gear" ? 2 : (name == "skills" ? 3 : (std::isdigit(static_cast<unsigned char>(name.back())) ? name.back() - '0' : 0)));
+		for (int t = 0; t < tabs; ++t) step(3, 5);
+		if (name == "skins" || name == "gear" || name == "skills") { step(2, -1, {0, 1}); step(2, -1, {0, 1}); step(2, -1, {0, 1}); step(2, -1, {1, 0}); }
+		if (name == "worldfield") { step(3, 2); }
+		if (name == "keyboard") { game.EditWorld(p.customWorlds.front().id); game.EditCreature(false, 0); step(3); step(3, 5); step(3); step(3, 0); }
+		if (name == "cards" || name == "hud" || name == "pause" || name == "results" || name == "merchant") { game.StartBattle(); step(4); }
+		if (name != "cards" && game.CurrentBattle())
+		{
+			const int goal = name == "merchant" ? 6 : 5;
+			for (int f = 0; f < 60 * 900 && game.CurrentBattle()->wave < goal && !(name == "merchant" && game.CurrentBattle()->phase == Phase::Merchant); ++f) step(1, game.CurrentBattle()->phase == Phase::Choosing && f % 9 == 0 ? 0 : (game.CurrentBattle()->phase == Phase::Merchant && f % 9 == 0 ? 3 : -1), {}, true);
+			if (name == "merchant") step(30);
+			else step(260, -1, {}, true);
+			if (name == "pause" || name == "results") step(3, 6);
+			if (name == "results") { step(3, -1, {1, 0}); step(3, 0); step(3, -1, {1, 0}); step(3, 0); step(5); }
+		}
+		r.Clear(game.stage.fog);
+		show(SceneBuilder::WorldMesh(game.stage, game.stage.Layout()), {}, 0, 1);
+		items.insert(items.end(), game.items.begin(), game.items.end());
+		r.Look(game.camera.at, game.camera.yaw, game.camera.pitch, game.camera.fov);
+		IconMaker icons(content);
+		std::ofstream out(std::string(argv[2]) + ".ui", std::ios::binary);
+		std::set<std::string> done;
+		for (const ui::Cmd& c : game.ui.cmds)
+		{
+			if (c.kind == ui::CmdKind::Image && done.insert(c.text).second)
+			{
+				const Image image = icons.Draw(c.text, 128);
+				if (!image.size) std::printf("icône vide : %s\n", c.text.c_str());
+				else { out << "I\t" << c.text << "\t" << image.size << "\n"; out.write(reinterpret_cast<const char*>(image.bgra.data()), static_cast<std::streamsize>(image.bgra.size())); }
+			}
+			out << "C\t" << static_cast<int>(c.kind) << "\t" << c.r.x << "\t" << c.r.y << "\t" << c.r.w << "\t" << c.r.h << "\t" << c.color << "\t" << c.border << "\t" << c.radius << "\t" << c.stroke << "\t" << c.size << "\t" << c.bold << "\t" << c.text << "\n";
 		}
 	}
 	else if (what == "props")

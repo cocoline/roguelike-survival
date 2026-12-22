@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "RsJson.h"
 #include "RsMath.h"
 #include <array>
@@ -126,7 +126,8 @@ struct World
 	/** Décor final : placement manuel (créatif) ou tirage déterministe (mondes du jeu). */
 	std::vector<PlacedProp> Layout() const;
 };
-struct Resource { std::string id, name, source, world; int rarity = 0; uint32_t color = 0; };
+/** shape = modèle 3D (models::Item) ; second = teinte reprise du monstre d'origine. */
+struct Resource { std::string id, name, source, world, shape; int rarity = 0; uint32_t color = 0, second = 0; };
 struct Accessory { std::string id, name, slot, model; uint32_t color = 0; int price = 0; StatBlock stats; };
 struct Boon { std::string id, name; StatBlock stats; };
 
@@ -153,6 +154,11 @@ public:
 	/** Tous les types de décor du jeu, sans doublon (palette du mode créatif). */
 	std::vector<std::string> PropKinds() const;
 
+	/** Identifiants "damage", "max_hp"... : ce sont aussi les noms des pictogrammes. */
+	static const char* StatId(Stat s);
+	static const char* ParamId(Param p);
+	/** Pictogramme représentatif d'un bonus ("" si le bloc est vide). */
+	static std::string SymbolOf(const StatBlock& s, const ParamMods* weapon = nullptr);
 	std::string Describe(const StatBlock& s) const;
 	std::string Describe(const ParamMods& m) const;
 	std::string Describe(const Condition& c) const;
@@ -169,6 +175,8 @@ private:
 
 /** Rayon de collision d'un décor (0 = traversable). */
 float PropRadius(const std::string& kind);
+/** Les corps volants passent au-dessus des obstacles. */
+bool Flies(const std::string& body);
 const char* BehaviorId(Behavior b);
 const char* AttackId(Attack a);
 World ReadWorld(const JsonValue& j, std::vector<std::string>* errors);
