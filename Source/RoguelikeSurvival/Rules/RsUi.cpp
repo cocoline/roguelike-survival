@@ -252,8 +252,10 @@ float Ui::Paragraph(Rect r, const std::string& text, float size, uint32_t tint, 
 		size_t end = i;
 		while (end < text.size() && text[end] != ' ' && text[end] != '\n') ++end;
 		const std::string word = text.substr(i, end - i);
-		if (!line.empty() && measure(line + " " + word, size, bold) > r.w) flush();
-		line += (line.empty() ? "" : " ") + word;
+		const size_t before = line.size();
+		if (before > 0) line += ' ';
+		line += word;
+		if (before > 0 && measure(line, size, bold) > r.w) { line.resize(before); flush(); line = word; }
 		if (end < text.size() && text[end] == '\n') flush();
 		i = end + 1;
 	}

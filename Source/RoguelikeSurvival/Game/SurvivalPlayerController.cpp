@@ -392,10 +392,10 @@ void ASurvivalPlayerController::StartAudio()
 	SoundStream->bLooping = false;
 	SoundStream->VirtualizationMode = EVirtualizationMode::PlayWhenSilent;
 	// Appelé par le fil audio dès qu'il manque des échantillons ; seul le mélangeur, protégé, est touché.
-	SoundStream->OnSoundWaveProceduralUnderflow.BindLambda([Source = Mixer](USoundWaveProcedural* Wave, int32 SamplesNeeded)
+	SoundStream->OnSoundWaveProceduralUnderflow.BindLambda([Source = Mixer, Samples = std::vector<int16_t>()](USoundWaveProcedural* Wave, int32 SamplesNeeded) mutable
 	{
 		const size_t Frames = static_cast<size_t>(FMath::Max(SamplesNeeded, 512) + 1) / 2;
-		std::vector<int16_t> Samples(Frames * 2);
+		Samples.resize(Frames * 2); // tampon réutilisé : pas d'allocation sur le fil audio
 		Source->Mix(Samples.data(), Frames);
 		Wave->QueueAudio(reinterpret_cast<const uint8*>(Samples.data()), static_cast<int32>(Samples.size() * sizeof(int16_t)));
 	});

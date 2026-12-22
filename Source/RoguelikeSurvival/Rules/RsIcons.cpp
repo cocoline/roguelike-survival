@@ -1,4 +1,5 @@
 ﻿#include "RsIcons.h"
+#include <algorithm>
 #include <cstdlib>
 
 namespace rs
@@ -96,17 +97,34 @@ Image Rasterize(const std::vector<Tri>& tris, int size, View view)
 	const float reach = std::max(1.f, static_cast<float>(size) * .02f);
 	const int r = static_cast<int>(std::ceil(reach));
 	const Vec3 ink{22, 18, 42};
+	// Voisins du plus influent au moins influent : la recherche s'arrête dès qu'aucun ne peut plus rien apporter.
+	struct Neighbour { int dx, dy; float fade; };
+	std::vector<Neighbour> disc;
+	for (int dy = -r; dy <= r; ++dy)
+		for (int dx = -r; dx <= r; ++dx)
+			if (const float fade = Clamp(reach + .5f - std::sqrt(static_cast<float>(dx * dx + dy * dy)), 0, 1); fade > 0) disc.push_back({dx, dy, fade});
+	std::stable_sort(disc.begin(), disc.end(), [](const Neighbour& a, const Neighbour& b) { return a.fade > b.fade; });
+	// Somme cumulée des pixels couverts : dit d'un coup si un voisinage est vide.
+	const size_t row = static_cast<size_t>(size + 1);
+	std::vector<int> filled(row * row);
+	for (size_t y = 1; y < row; ++y)
+		for (size_t x = 1; x < row; ++x) filled[y * row + x] = (cover[(y - 1) * (row - 1) + x - 1] > 0) + filled[(y - 1) * row + x] + filled[y * row + x - 1] - filled[(y - 1) * row + x - 1];
+	const auto empty = [&](int x, int y)
+	{
+		const size_t ax = static_cast<size_t>(std::max(0, x - r)), bx = static_cast<size_t>(std::min(size, x + r + 1)), ay = static_cast<size_t>(std::max(0, y - r)), by = static_cast<size_t>(std::min(size, y + r + 1));
+		return filled[by * row + bx] - filled[ay * row + bx] - filled[by * row + ax] + filled[ay * row + ax] == 0;
+	};
 	for (int y = 0; y < size; ++y)
 		for (int x = 0; x < size; ++x)
 		{
 			const size_t o = static_cast<size_t>(y * size + x);
 			float edge = cover[o];
-			for (int dy = -r; dy <= r && edge < 1; ++dy)
-				for (int dx = -r; dx <= r; ++dx)
+			if (edge < 1 && !empty(x, y))
+				for (const Neighbour& k : disc)
 				{
-					if (x + dx < 0 || y + dy < 0 || x + dx >= size || y + dy >= size) continue;
-					const float fade = Clamp(reach + .5f - std::sqrt(static_cast<float>(dx * dx + dy * dy)), 0, 1);
-					edge = std::max(edge, cover[static_cast<size_t>((y + dy) * size + x + dx)] * fade);
+					if (k.fade <= edge) break;
+					if (x + k.dx < 0 || y + k.dy < 0 || x + k.dx >= size || y + k.dy >= size) continue;
+					edge = std::max(edge, cover[static_cast<size_t>((y + k.dy) * size + x + k.dx)] * k.fade);
 				}
 			const Vec3 c = edge > 0 ? small[o] * (cover[o] / edge) + ink * (1 - cover[o] / edge) : ink;
 			image.bgra[o * 4] = static_cast<uint8_t>(c.z); image.bgra[o * 4 + 1] = static_cast<uint8_t>(c.y); image.bgra[o * 4 + 2] = static_cast<uint8_t>(c.x);

@@ -1,4 +1,5 @@
 ﻿#include "RsScene.h"
+#include <string_view>
 
 namespace rs
 {
@@ -6,6 +7,24 @@ namespace
 {
 enum : uint64_t { kGroupHero = 1, kGroupEnemy, kGroupShot, kGroupOrbit, kGroupZone, kGroupStrike, kGroupTrap, kGroupAlly, kGroupPickup, kGroupFx, kGroupMerchant, kGroupStrikeFill, kGroupMeteor };
 uint64_t Id(uint64_t group, uint64_t n) { return (group << 40) | n; }
+
+/** Empreinte FNV-1a 64 bits d'une suite de textes et de nombres : aucune chaîne à fabriquer à chaque image. */
+struct Print
+{
+	uint64_t value = 14695981039346656037ull;
+	void Byte(uint64_t b) { value = (value ^ b) * 1099511628211ull; }
+	void Add(std::string_view s) { for (const char c : s) Byte(static_cast<unsigned char>(c)); Byte(0x1ff); }
+	void Add(uint64_t n) { for (int i = 0; i < 64; i += 8) Byte((n >> i) & 0xff); }
+	void Add(uint32_t n) { Add(static_cast<uint64_t>(n)); }
+	void Add(int n) { Add(static_cast<uint64_t>(static_cast<uint32_t>(n))); }
+};
+template <typename... Parts> uint64_t Key(std::string_view kind, const Parts&... parts)
+{
+	Print p;
+	p.Add(kind);
+	(p.Add(parts), ...);
+	return p.value;
+}
 
 float Hop(float time, float speed, float height) { return std::fabs(std::sin(time * speed)) * height; }
 
@@ -26,8 +45,7 @@ Mesh FlatRing(uint32_t color, float inner) { Mesh m; m.Ring(inner, 1, 0, .02f, 2
 
 const Mesh* SceneBuilder::CreatureMesh(const Monster& m)
 {
-	const std::string key = "creature:" + m.body + ":" + std::to_string(m.color1) + ":" + std::to_string(m.color2) + (m.IsBoss() ? ":b" : "");
-	return Get(key, [&]
+	return Get(Key("creature", m.body, m.color1, m.color2, m.IsBoss() ? 1 : 0), [&]
 	{
 		Mesh mesh = models::Creature(m.body, m.color1, m.color2, m.IsBoss());
 		// Cercle d'éclats au sol : un boss se repère de loin.
@@ -37,7 +55,7 @@ const Mesh* SceneBuilder::CreatureMesh(const Monster& m)
 }
 const Mesh* SceneBuilder::PickupMesh(const Resource* r)
 {
-	return Get("pickup:" + (r ? r->id : std::string("gold")), [&]
+	return Get(r ? Key("pickup", r->id) : Key("gold"), [&]
 	{
 		const int rarity = r ? r->rarity : 0;
 		Mesh m = r ? models::Item(r->shape, r->color, r->second).Fitted(48.f + 8 * static_cast<float>(rarity)) : models::Symbol("coin").Fitted(34);
@@ -59,7 +77,7 @@ std::vector<const Mesh*> SceneBuilder::Preload(const World& w, const Content& co
 }
 const Mesh* SceneBuilder::ShotMesh(const std::string& model, uint32_t color, int evolution)
 {
-	return Get("shot:" + model + ":" + std::to_string(color) + ":" + std::to_string(evolution), [&] { return models::Shot(model, color, evolution); });
+	return Get(Key("shot", model, color, evolution), [&] { return models::Shot(model, color, evolution); });
 }
 
 void SceneBuilder::HeroParts(const Content& content, const Profile& profile, const rs::Hero& hero, const HeroState& s, float time, std::vector<SceneItem>& out)
@@ -70,9 +88,10 @@ void SceneBuilder::HeroParts(const Content& content, const Profile& profile, con
 	const Skin* skin = hero.FindSkin(p.skin);
 	if (!skin) skin = &hero.skins.front();
 	const int evolution = p.Evolution();
-	std::string key = "hero:" + skin->id + ":" + std::to_string(evolution);
-	for (const auto& e : p.equipment) key += ":" + e.second;
-	const Mesh* body = Get(key, [&]
+	Print look;
+	look.Add(Key("hero", skin->id, evolution));
+	for (const auto& e : p.equipment) look.Add(e.second);
+	const Mesh* body = Get(look.value, [&]
 	{
 		models::HeroLook k;
 		k.primary = skin->colors[0]; k.secondary = skin->colors[1]; k.accent = skin->colors[2]; k.skin = skin->colors[3];
@@ -90,9 +109,9 @@ void SceneBuilder::HeroParts(const Content& content, const Profile& profile, con
 	const uint32_t weaponColor = hero.weapon.evolutions[static_cast<size_t>(evolution)].color;
 	models::HeroLook limb;
 	limb.primary = skin->colors[0]; limb.secondary = skin->colors[1]; limb.accent = skin->colors[2]; limb.skin = skin->colors[3]; limb.head = hero.head;
-	const Mesh* leg = Get("leg:" + skin->id, [&] { return models::HeroLeg(limb); });
-	const Mesh* arm = Get("arm:" + skin->id, [&] { return models::HeroArm(limb); });
-	const Mesh* weapon = Get("held:" + hero.id + std::to_string(evolution), [&] { return models::Held(hero.weapon.model, weaponColor, evolution); });
+	const Mesh* leg = Get(Key("leg", skin->id), [&] { return models::HeroLeg(limb); });
+	const Mesh* arm = Get(Key("arm", skin->id), [&] { return models::HeroArm(limb); });
+	const Mesh* weapon = Get(Key("held", hero.id, evolution), [&] { return models::Held(hero.weapon.model, weaponColor, evolution); });
 
 	const float yaw = s.dir.Angle(), step = std::sin(s.walk), bob = std::fabs(step) * 5 + 1.5f * std::sin(time * 2.6f) + 1.5f;
 	const float lean = s.dash > 0 ? -.45f : -.05f * std::fabs(step);
@@ -157,7 +176,7 @@ void SceneBuilder::Battle(const rs::Battle& b, std::vector<SceneItem>& out)
 
 	SceneItem i;
 	i.id = Id(kGroupHero, 6); i.shadow = false;
-	i.mesh = Get("herering", [] { Mesh m; m.Ring(.86f, 1, 0, .02f, 2 * kPi, 28, 0xffe27a); return m; });
+	i.mesh = Get(Key("herering"), [] { Mesh m; m.Ring(.86f, 1, 0, .02f, 2 * kPi, 28, 0xffe27a); return m; });
 	i.pos = {b.hero.pos.x, b.hero.pos.y, 3}; i.scale = {50, 50, 60};
 	out.push_back(i);
 	for (const Enemy& e : b.enemies)
@@ -224,8 +243,8 @@ void SceneBuilder::Battle(const rs::Battle& b, std::vector<SceneItem>& out)
 		const float fade = std::min(1.f, std::min(z.life, z.total - z.life + .1f) * 4);
 		i = SceneItem();
 		i.id = Id(kGroupZone, z.id); i.shadow = false;
-		i.mesh = hole ? Get("hole:" + std::to_string(c), [&] { Mesh m; m.Ring(0, .55f, .01f, .02f, 2 * kPi, 16, 0x0a0612); for (int k = 0; k < 5; ++k) { Mesh r; r.Ring(.45f + .11f * static_cast<float>(k), .52f + .11f * static_cast<float>(k), .02f, .03f, 1.8f, 7, c); m.Append(r, {}, 1.4f * static_cast<float>(k)); } return m; })
-			: Get("cloud:" + std::to_string(c), [&] { Mesh m; m.Ring(.93f, 1, 0, .02f, 2 * kPi, 24, c); Rng rng(3); for (int k = 0; k < 9; ++k) { const Vec2 d = Vec2::FromAngle(2.4f * static_cast<float>(k)) * (.27f * std::sqrt(static_cast<float>(k))); const float s = rng.Range(.1f, .17f); m.Ball({d.x, d.y, .1f}, {s, s, s * .7f}, k % 2 ? c : Shade(c, .8f), .1f, static_cast<uint32_t>(k)); } return m; });
+		i.mesh = hole ? Get(Key("hole", c), [&] { Mesh m; m.Ring(0, .55f, .01f, .02f, 2 * kPi, 16, 0x0a0612); for (int k = 0; k < 5; ++k) { Mesh r; r.Ring(.45f + .11f * static_cast<float>(k), .52f + .11f * static_cast<float>(k), .02f, .03f, 1.8f, 7, c); m.Append(r, {}, 1.4f * static_cast<float>(k)); } return m; })
+			: Get(Key("cloud", c), [&] { Mesh m; m.Ring(.93f, 1, 0, .02f, 2 * kPi, 24, c); Rng rng(3); for (int k = 0; k < 9; ++k) { const Vec2 d = Vec2::FromAngle(2.4f * static_cast<float>(k)) * (.27f * std::sqrt(static_cast<float>(k))); const float s = rng.Range(.1f, .17f); m.Ball({d.x, d.y, .1f}, {s, s, s * .7f}, k % 2 ? c : Shade(c, .8f), .1f, static_cast<uint32_t>(k)); } return m; });
 		i.pos = {z.pos.x, z.pos.y, 3}; i.yaw = time * (hole ? 5.f : .7f);
 		i.scale = {z.radius * fade, z.radius * fade, z.radius * fade};
 		out.push_back(i);
@@ -238,20 +257,20 @@ void SceneBuilder::Battle(const rs::Battle& b, std::vector<SceneItem>& out)
 		i = SceneItem();
 		i.shadow = false;
 		i.id = Id(kGroupStrike, s.id);
-		i.mesh = Get("ring:" + std::to_string(c), [&] { return FlatRing(c, .93f); });
+		i.mesh = Get(Key("ring", c), [&] { return FlatRing(c, .93f); });
 		i.pos = {s.pos.x, s.pos.y, 4}; i.scale = {s.radius, s.radius, 60};
 		out.push_back(i);
 		if (enemy)
 		{
 			i.id = Id(kGroupStrikeFill, s.id);
-			i.mesh = Get("warn", [] { return FlatRing(0xd8503f, 0); });
+			i.mesh = Get(Key("warn"), [] { return FlatRing(0xd8503f, 0); });
 			i.pos.z = 2; i.scale = {s.radius * t, s.radius * t, 60};
 			out.push_back(i);
 			continue;
 		}
 		const RunWeapon& w = b.weapons[static_cast<size_t>(s.weapon)];
 		i.id = Id(kGroupMeteor, s.id);
-		if (w.def->model == "hammer") { i.mesh = Get("held:storm" + std::to_string(w.evolution), [&] { return models::Held("hammer", c, w.evolution); }); i.pitch = -kPi / 2; }
+		if (w.def->model == "hammer") { i.mesh = Get(Key("storm", w.evolution), [&] { return models::Held("hammer", c, w.evolution); }); i.pitch = -kPi / 2; }
 		else i.mesh = ShotMesh(w.def->model, c, w.evolution);
 		i.pos = {s.pos.x, s.pos.y, 20 + (1 - t) * 900}; i.scale = {1.2f, 1.2f, 1.2f};
 		if (w.def->model == "bomb") { const Vec2 at = b.hero.pos + (s.pos - b.hero.pos) * t; i.pos = {at.x, at.y, 40 + 240 * std::sin(t * kPi)}; }
@@ -271,7 +290,7 @@ void SceneBuilder::Battle(const rs::Battle& b, std::vector<SceneItem>& out)
 		i.id = Id(kGroupAlly, a.id);
 		i.pos = {a.pos.x, a.pos.y, a.turret ? 0 : Hop(time + static_cast<float>(a.id), 9, 10)};
 		i.yaw = a.dir.Angle();
-		i.mesh = a.turret ? Get("turret:" + std::to_string(w.evolution), [&]
+		i.mesh = a.turret ? Get(Key("turret", w.evolution), [&]
 			{
 				Mesh m;
 				const uint32_t c = w.Color();
@@ -295,7 +314,6 @@ void SceneBuilder::Battle(const rs::Battle& b, std::vector<SceneItem>& out)
 	for (const Fx& f : b.effects)
 	{
 		const float t = Clamp(f.age / f.life, 0, 1);
-		const std::string c = std::to_string(f.color);
 		i = SceneItem();
 		i.id = Id(kGroupFx, f.id); i.shadow = false;
 		i.pos = {f.a.x, f.a.y, 45};
@@ -306,7 +324,7 @@ void SceneBuilder::Battle(const rs::Battle& b, std::vector<SceneItem>& out)
 		case FxKind::Arc:
 		{
 			const int steps = std::max(2, static_cast<int>(f.arc / .26f));
-			i.mesh = Get("arc:" + c + ":" + std::to_string(steps), [&]
+			i.mesh = Get(Key("arc", f.color, steps), [&]
 			{
 				Mesh m; // croissant : plus épais au centre
 				const float arc = .26f * static_cast<float>(steps);
@@ -324,11 +342,11 @@ void SceneBuilder::Battle(const rs::Battle& b, std::vector<SceneItem>& out)
 			i.yaw = f.angle + (t - .5f) * .7f;
 			break;
 		}
-		case FxKind::Nova: i.mesh = Get("nova:" + c, [&] { return FlatRing(f.color, .86f); }); i.scale = {f.radius * t, f.radius * t, 400}; i.pos.z = 12; break;
+		case FxKind::Nova: i.mesh = Get(Key("nova", f.color), [&] { return FlatRing(f.color, .86f); }); i.scale = {f.radius * t, f.radius * t, 400}; i.pos.z = 12; break;
 		case FxKind::Beam:
 		{
 			const Vec2 d = f.b - f.a;
-			i.mesh = Get("beam:" + c, [&] { Mesh m; m.Box({.5f, 0, 0}, {1, 1, 1}, f.color); m.Box({.5f, 0, .12f}, {1, .45f, 1}, 0xffffff); return m; });
+			i.mesh = Get(Key("beam", f.color), [&] { Mesh m; m.Box({.5f, 0, 0}, {1, 1, 1}, f.color); m.Box({.5f, 0, .12f}, {1, .45f, 1}, 0xffffff); return m; });
 			const float w = f.radius * 1.5f * (1 - t);
 			i.scale = {d.Len(), w, w * .5f}; i.yaw = d.Angle(); i.pos.z = 66;
 			break;
@@ -336,19 +354,19 @@ void SceneBuilder::Battle(const rs::Battle& b, std::vector<SceneItem>& out)
 		case FxKind::Bolt:
 		{
 			const Vec2 d = f.b - f.a;
-			i.mesh = Get("bolt:" + c, [&] { Mesh m; Vec3 p; for (int k = 1; k <= 6; ++k) { const Vec3 q{static_cast<float>(k) / 6, k == 6 ? 0.f : (k % 2 ? 1.f : -1.f), 0}; m.Leaf(p + Vec3{0, -.35f, 0}, p + Vec3{0, .35f, 0}, q, f.color); m.Leaf(p + Vec3{0, .35f, 0}, q + Vec3{0, .35f, 0}, q + Vec3{0, -.35f, 0}, f.color); p = q; } return m; });
+			i.mesh = Get(Key("bolt", f.color), [&] { Mesh m; Vec3 p; for (int k = 1; k <= 6; ++k) { const Vec3 q{static_cast<float>(k) / 6, k == 6 ? 0.f : (k % 2 ? 1.f : -1.f), 0}; m.Leaf(p + Vec3{0, -.35f, 0}, p + Vec3{0, .35f, 0}, q, f.color); m.Leaf(p + Vec3{0, .35f, 0}, q + Vec3{0, .35f, 0}, q + Vec3{0, -.35f, 0}, f.color); p = q; } return m; });
 			i.scale = {d.Len(), 18, 1}; i.yaw = d.Angle(); i.pos.z = 72;
 			break;
 		}
-		case FxKind::Blast: { i.mesh = Get("blast:" + c, [&] { Mesh m = Shards(f.color); m.Ring(.88f, 1, 0, .03f, 2 * kPi, 20, f.color); return m; }); const float s = f.radius * (.4f + .6f * t); i.scale = {s, s, f.radius * .7f * (1 - t * .7f)}; i.pos.z = 6; break; }
-		case FxKind::Puff: { i.mesh = Get("puff:" + c, [&] { return Shards(f.color); }); const float s = f.radius * (.5f + t); i.scale = {s, s, f.radius * (1.1f - t)}; i.pos.z = 20; break; }
+		case FxKind::Blast: { i.mesh = Get(Key("blast", f.color), [&] { Mesh m = Shards(f.color); m.Ring(.88f, 1, 0, .03f, 2 * kPi, 20, f.color); return m; }); const float s = f.radius * (.4f + .6f * t); i.scale = {s, s, f.radius * .7f * (1 - t * .7f)}; i.pos.z = 6; break; }
+		case FxKind::Puff: { i.mesh = Get(Key("puff", f.color), [&] { return Shards(f.color); }); const float s = f.radius * (.5f + t); i.scale = {s, s, f.radius * (1.1f - t)}; i.pos.z = 20; break; }
 		}
 		out.push_back(i);
 	}
 	if (b.phase == Phase::Merchant)
 	{
 		i = SceneItem();
-		i.id = Id(kGroupMerchant, 0); i.mesh = Get("merchant", [] { return models::Merchant(); });
+		i.id = Id(kGroupMerchant, 0); i.mesh = Get(Key("merchant"), [] { return models::Merchant(); });
 		i.pos = {b.merchantPos.x, b.merchantPos.y, 0}; i.yaw = kPi;
 		out.push_back(i);
 	}
@@ -358,13 +376,13 @@ void SceneBuilder::Cursor(const std::string& kind, Vec2 pos, float scale, std::v
 {
 	SceneItem i;
 	i.id = Id(kGroupHero, 8); i.shadow = false;
-	i.mesh = kind.empty() ? Get("cursor:erase", [] { return FlatRing(0xff5a5a, .9f); }) : Get("cursor:place", [] { return FlatRing(0x7affa0, .9f); });
+	i.mesh = kind.empty() ? Get(Key("cursor:erase"), [] { return FlatRing(0xff5a5a, .9f); }) : Get(Key("cursor:place"), [] { return FlatRing(0x7affa0, .9f); });
 	i.pos = {pos.x, pos.y, 8};
 	i.scale = {kind.empty() ? 200.f : 90 * scale, kind.empty() ? 200.f : 90 * scale, 60};
 	out.push_back(i);
 	if (kind.empty()) return;
 	i.id = Id(kGroupHero, 9);
-	i.mesh = Get("prop:" + kind, [&] { return models::Prop(kind); });
+	i.mesh = Get(Key("prop", kind), [&] { return models::Prop(kind); });
 	i.pos.z = 14; i.scale = {scale, scale, scale};
 	out.push_back(i);
 }

@@ -141,17 +141,18 @@ double Profile::Progress(const Condition& c, const Content& content) const
 std::vector<std::string> Profile::RefreshUnlocks(const Content& content)
 {
 	std::vector<std::string> news;
-	const auto consider = [&](const std::string& id, const Condition& c, const std::string& label)
+	// Appelé chaque seconde en combat : le libellé n'est composé que pour une vraie nouveauté.
+	const auto consider = [&](const std::string& id, const Condition& c, const auto& label)
 	{
 		if (IsUnlocked(id) || Progress(c, content) < c.value) return;
 		unlocked.insert(id);
-		news.push_back(label);
+		news.push_back(label());
 	};
-	for (const World& w : content.worlds) consider(w.id, w.unlock, w.name);
+	for (const World& w : content.worlds) consider(w.id, w.unlock, [&] { return w.name; });
 	for (const Hero& h : content.heroes)
 	{
-		consider(h.id, h.unlock, h.name + " " + h.title);
-		for (const Skin& s : h.skins) consider(s.id, s.unlock, h.name + " : " + s.name);
+		consider(h.id, h.unlock, [&] { return h.name + " " + h.title; });
+		for (const Skin& s : h.skins) consider(s.id, s.unlock, [&] { return h.name + " : " + s.name; });
 	}
 	return news;
 }

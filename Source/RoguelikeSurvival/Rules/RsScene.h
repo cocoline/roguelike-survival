@@ -2,6 +2,7 @@
 #include "RsBattle.h"
 #include "RsLowPoly.h"
 #include <memory>
+#include <unordered_map>
 
 namespace rs
 {
@@ -33,8 +34,9 @@ public:
 	std::vector<const Mesh*> Preload(const World& world, const Content& content);
 
 private:
-	std::map<std::string, std::unique_ptr<Mesh>> library;
-	template <typename F> const Mesh* Get(const std::string& key, F make)
+	/** Modèles déjà construits, retrouvés par l'empreinte de ce qui les définit. */
+	std::unordered_map<uint64_t, std::unique_ptr<Mesh>> library;
+	template <typename F> const Mesh* Get(uint64_t key, F make)
 	{
 		auto& slot = library[key];
 		if (!slot) slot = std::make_unique<Mesh>(make());
