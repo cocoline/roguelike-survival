@@ -389,11 +389,35 @@ static void FightsMakeNoise()
 	}
 	for (const Sfx s : {Sfx::Hit, Sfx::Crit, Sfx::Kill, Sfx::BossKill, Sfx::Blast, Sfx::EnemyShot, Sfx::Dash, Sfx::Coin, Sfx::Loot, Sfx::Rare}) if (!heard.count(s)) { ++failures; std::printf("ECHEC : bruit %d jamais entendu\n", static_cast<int>(s)); }
 }
+static void NothingIsBuiltDuringTheFight()
+{
+	// Créatures et butin d'un monde sont préparés avant la première vague.
+	for (const World& w : content.worlds)
+	{
+		Profile p = NewProfile();
+		SceneBuilder scene;
+		const std::vector<const Mesh*> list = scene.Preload(w, content);
+		const std::set<const Mesh*> ready(list.begin(), list.end());
+		EXPECT(ready.size() == 8 + 24);
+		Battle b(content, p, content.heroes[0], w, 3);
+		for (int i = 0; i < 60 * 60; ++i)
+		{
+			if (b.phase == Phase::Choosing) b.Choose(0);
+			if (b.phase == Phase::Merchant) b.LeaveMerchant();
+			b.hero.hp = b.hero.maxHp;
+			b.Tick(1.f / 60, Bot(b));
+			if (i % 20) continue;
+			std::vector<SceneItem> items;
+			scene.Battle(b, items);
+			for (const SceneItem& x : items) if ((x.id >> 40 == 2 || x.id >> 40 == 9) && !ready.count(x.mesh)) { EXPECT(!"modèle non préparé"); return; }
+		}
+	}
+}
 static void VolumesAreSaved()
 {
 	Profile p = NewProfile(), q;
-	p.musicVolume = .2f; p.soundVolume = 0;
-	EXPECT(q.Load(p.Save(), content) && std::fabs(q.musicVolume - .2f) < 1e-4f && q.soundVolume == 0);
+	p.musicVolume = .2f; p.soundVolume = 0; p.quality = 1;
+	EXPECT(q.Load(p.Save(), content) && std::fabs(q.musicVolume - .2f) < 1e-4f && q.soundVolume == 0 && q.quality == 1);
 	std::string old = p.Save();
 	for (const char* key : {"\"music\"", "\"sounds\""}) old.replace(old.find(key), 3, "\"zz"); // sauvegarde d'avant les sons
 	Profile r;
@@ -410,7 +434,7 @@ int main()
 		{"sauvegarde", SaveRoundTrips}, {"taux de drop", DropRatesAreRight}, {"vagues et boss", WavesAndBosses},
 		{"toutes les armes tuent", EveryWeaponKills}, {"tous les mondes se jouent", EveryWorldRuns},
 		{"bruitages propres", SoundsAreClean}, {"une musique par monde", EveryWorldHasItsMusic}, {"mélangeur", TheMixerBehaves},
-		{"les combats s'entendent", FightsMakeNoise}, {"volumes enregistrés", VolumesAreSaved}};
+		{"les combats s'entendent", FightsMakeNoise}, {"options enregistrées", VolumesAreSaved}, {"modèles préparés avant le combat", NothingIsBuiltDuringTheFight}};
 	for (const auto& t : tests)
 	{
 		const int before = failures;

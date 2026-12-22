@@ -35,6 +35,28 @@ const Mesh* SceneBuilder::CreatureMesh(const Monster& m)
 		return mesh;
 	});
 }
+const Mesh* SceneBuilder::PickupMesh(const Resource* r)
+{
+	return Get("pickup:" + (r ? r->id : std::string("gold")), [&]
+	{
+		const int rarity = r ? r->rarity : 0;
+		Mesh m = r ? models::Item(r->shape, r->color, r->second).Fitted(48.f + 8 * static_cast<float>(rarity)) : models::Symbol("coin").Fitted(34);
+		if (rarity) m.Ring(rarity == 2 ? 36.f : 31.f, rarity == 2 ? 42.f : 35.f, -34, 3, 2 * kPi, 14, rarity == 2 ? 0xffb52a : 0x4a9af0);
+		return m;
+	});
+}
+std::vector<const Mesh*> SceneBuilder::Preload(const World& w, const Content& content)
+{
+	std::vector<const Mesh*> out;
+	const auto add = [&](const Monster& m)
+	{
+		out.push_back(CreatureMesh(m));
+		for (const auto& id : m.resources) if (const Resource* r = content.FindResource(id)) out.push_back(PickupMesh(r));
+	};
+	for (const Monster& m : w.monsters) add(m);
+	for (const Monster& m : w.bosses) add(m);
+	return out;
+}
 const Mesh* SceneBuilder::ShotMesh(const std::string& model, uint32_t color, int evolution)
 {
 	return Get("shot:" + model + ":" + std::to_string(color) + ":" + std::to_string(evolution), [&] { return models::Shot(model, color, evolution); });
@@ -263,16 +285,10 @@ void SceneBuilder::Battle(const rs::Battle& b, std::vector<SceneItem>& out)
 	}
 	for (const Pickup& p : b.pickups)
 	{
-		const int rarity = p.resource ? p.resource->rarity : 0;
 		i = SceneItem();
 		i.id = Id(kGroupPickup, p.id); i.shadow = false;
 		// Au sol, une ressource a la même forme que son icône ; un halo indique les plus rares.
-		i.mesh = Get("pickup:" + (p.resource ? p.resource->id : std::string("gold")), [&]
-		{
-			Mesh m = p.resource ? models::Item(p.resource->shape, p.resource->color, p.resource->second).Fitted(48.f + 8 * static_cast<float>(rarity)) : models::Symbol("coin").Fitted(34);
-			if (rarity) m.Ring(rarity == 2 ? 36.f : 31.f, rarity == 2 ? 42.f : 35.f, -34, 3, 2 * kPi, 14, rarity == 2 ? 0xffb52a : 0x4a9af0);
-			return m;
-		});
+		i.mesh = PickupMesh(p.resource);
 		i.pos = {p.pos.x, p.pos.y, 44 + 6 * std::sin(p.age * 5)}; i.yaw = p.age * 2.4f;
 		out.push_back(i);
 	}

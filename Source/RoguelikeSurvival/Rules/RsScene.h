@@ -29,6 +29,9 @@ public:
 	/** Sol, relief et décor fusionnés en un seul maillage. */
 	static Mesh WorldMesh(const World& world, const std::vector<PlacedProp>& layout);
 
+	/** Modèles qu'une partie dans ce monde va demander : les construire d'avance évite les à-coups en plein combat. */
+	std::vector<const Mesh*> Preload(const World& world, const Content& content);
+
 private:
 	std::map<std::string, std::unique_ptr<Mesh>> library;
 	template <typename F> const Mesh* Get(const std::string& key, F make)
@@ -38,6 +41,7 @@ private:
 		return slot.get();
 	}
 	const Mesh* CreatureMesh(const Monster& m);
+	const Mesh* PickupMesh(const Resource* r);
 	const Mesh* ShotMesh(const std::string& model, uint32_t color, int evolution);
 	void HeroParts(const Content& content, const Profile& profile, const rs::Hero& hero, const HeroState& s, float time, std::vector<SceneItem>& out);
 };

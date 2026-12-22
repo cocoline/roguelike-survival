@@ -2,6 +2,7 @@
 
 #include "Async/Async.h"
 #include "Components/AudioComponent.h"
+#include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
@@ -9,6 +10,7 @@
 #include "Game/LowPolyStage.h"
 #include "Game/SurvivalGameInstance.h"
 #include "Game/SurvivalPawn.h"
+#include "GameFramework/GameUserSettings.h"
 #include "InputCoreTypes.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -253,7 +255,13 @@ void ASurvivalPlayerController::PlayerTick(float DeltaTime)
 		ShownRevision = Core->stageRevision;
 		Stage->ShowWorld(Core->stage);
 	}
+	if (!Core->upcoming.empty())
+	{
+		Stage->Prepare(Core->upcoming);
+		Core->upcoming.clear();
+	}
 	Stage->Sync(Core->items);
+	ApplyQuality();
 	if (ASurvivalPawn* View = GetPawn<ASurvivalPawn>())
 	{
 		const rs::Camera& Camera = Core->camera;
@@ -351,6 +359,27 @@ void ASurvivalPlayerController::RequestIcons(float Scale)
 		}
 		return Images;
 	});
+}
+
+void ASurvivalPlayerController::ApplyQuality()
+{
+	const int32 Quality = Instance->PlayerProfile.quality;
+	if (ShownQuality == Quality)
+	{
+		return;
+	}
+	ShownQuality = Quality;
+	// Dans l'éditeur, ces réglages déborderaient sur ceux de l'éditeur lui-même.
+	UGameUserSettings* Settings = GIsEditor || !GEngine ? nullptr : GEngine->GetGameUserSettings();
+	if (!Settings)
+	{
+		return;
+	}
+	const int32 Levels[] = {0, 2, 3};
+	Settings->SetOverallScalabilityLevel(Levels[Quality]);
+	// L'interface reste toujours à la résolution de l'écran ; seule la scène 3D est réduite.
+	Settings->SetResolutionScaleValueEx(Quality == 0 ? 70.f : 100.f);
+	Settings->ApplyNonResolutionSettings();
 }
 
 void ASurvivalPlayerController::StartAudio()

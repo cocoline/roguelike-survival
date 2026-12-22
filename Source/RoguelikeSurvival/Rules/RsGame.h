@@ -41,6 +41,8 @@ public:
 	/** Change quand le décor doit être reconstruit. */
 	int stageRevision = 0;
 	bool quit = false;
+	/** Modèles dont la partie aura bientôt besoin. */
+	std::vector<const Mesh*> upcoming;
 	/** Bruitages de l'image en cours. */
 	std::vector<SoundCue> sounds;
 

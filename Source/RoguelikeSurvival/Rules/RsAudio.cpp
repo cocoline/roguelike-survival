@@ -270,10 +270,20 @@ const Song kSongs[] = {
 struct Bus
 {
 	std::vector<float> l, r, wet;
+	std::map<std::array<float, 3>, std::vector<float>> played; // une même note revient souvent : elle n'est calculée qu'une fois
 	explicit Bus(size_t n) : l(n), r(n), wet(n) {}
 	/** Tout boucle : la fin d'une note jouée à la dernière mesure résonne sur la première. */
 	void Add(size_t at, float v, float pan, float send) { at %= l.size(); l[at] += v * (1 - pan); r[at] += v * (1 + pan); wet[at] += v * send; }
-	void Play(size_t at, Tone tone, float midi, float seconds, float gain, float pan, float send) { Note(tone, Pitch(midi), seconds, gain, [&](size_t i, float v) { Add(at + i, v, pan, send); }); }
+	void Play(size_t at, Tone tone, float midi, float seconds, float gain, float pan, float send) 
+	{
+		std::vector<float>& s = played[{static_cast<float>(tone), midi, seconds}];
+		if (s.empty())
+		{
+			s.resize(static_cast<size_t>((seconds + TimbreOf(tone).release) * kRate) + kBlock);
+			Note(tone, Pitch(midi), seconds, 1, [&s](size_t i, float v) { s[i] += v; });
+		}
+		Sample(at, s, gain, pan, send);
+	}
 	void Sample(size_t at, const std::vector<float>& s, float gain, float pan, float send) { for (size_t i = 0; i < s.size(); ++i) Add(at + i, s[i] * gain, pan, send); }
 };
 int Degree(char c) { return c >= '0' && c <= '9' ? c - '0' : (c >= 'a' && c <= 'c' ? c - 'a' + 10 : (c == 'y' ? -1 : 99)); }

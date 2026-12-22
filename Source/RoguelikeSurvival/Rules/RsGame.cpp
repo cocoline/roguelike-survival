@@ -91,6 +91,7 @@ void Game::StartBattle()
 	battle.reset();
 	battle = std::make_unique<Battle>(content, profile, *h, *w, (static_cast<uint64_t>(rng.Next()) << 32) | rng.Next());
 	ShowStage(battle->world);
+	upcoming = scene.Preload(battle->world, content);
 	paused = forging = false;
 	loots.clear();
 	screen = Screen::Battle;

@@ -48,6 +48,7 @@ Les attaques sont automatiques. Un clavier à l'écran permet de nommer mondes e
 - **Boutique** : 30 accessoires (tête, dos, bijou), visibles sur le héros.
 - **Mode créatif** : mondes illimités, pose libre des décors du jeu, 5 monstres et 3 boss maximum. On choisit les ressources, mais chaque emplacement n'accepte que sa rareté, ce qui garde les taux fixes. Ces mondes rapportent expérience, or et ressources, sans compter pour les déblocages.
 - **Sons et musiques** : 13 morceaux (un par monde, un pour les boss, le menu et le mode créatif) et 42 bruitages. Volumes réglables dans *Options* et dans la pause.
+- **Qualité graphique** : *Fluide* (sans ombres, scène 3D à 70 % de la résolution), *Équilibrée* ou *Élevée*, dans *Options*. Le choix ne s'applique pas dans l'éditeur Unreal, qui garde ses propres réglages.
 
 Seuls Aldric, son premier skin (comme celui de chaque héros) et la Forêt d'Émeraude sont offerts. Toutes les autres conditions sont affichées en jeu avec leur progression.
 
@@ -63,9 +64,16 @@ Seuls Aldric, son premier skin (comme celui de chaque héros) et la Forêt d'Ém
 
 Chaque icône est rendue pendant le jeu à partir du modèle 3D de l'objet (`RsIcons`) : ajouter une arme, une ressource ou un monstre dans les données suffit pour avoir son image partout.
 
-Sons et musiques sont aussi calculés par le code (`RsAudio`), sans fichier audio. Les partitions y sont écrites en toutes lettres (tempo, gamme, instruments, accords, mélodie) et se modifient facilement. Un morceau demande quelques secondes de calcul en tâche de fond : à chaque lancement, la musique du menu arrive donc un peu après l'image.
+Sons et musiques sont aussi calculés par le code (`RsAudio`), sans fichier audio. Les partitions y sont écrites en toutes lettres (tempo, gamme, instruments, accords, mélodie) et se modifient facilement. Chaque morceau est calculé en tâche de fond en moins d'une seconde environ, juste avant d'être joué.
 
 Les données sont contrôlées au chargement (nombre de héros, unicité des ressources, coûts, conditions...). Les erreurs apparaissent dans l'*Output Log*, catégorie `LogSurvival`.
+
+## Performances
+
+- Chaque modèle devient un maillage statique partagé (`ALowPolyStage`) : Unreal regroupe tous ses exemplaires. Garder peu de couleurs par modèle, chacune coûte un appel de dessin.
+- Les modèles d'un monde sont préparés pendant le choix des premières cartes, et l'interface regroupe ce qui ne se chevauche pas (`rs::ui::Layers`).
+- `Tests/build/bench 45` mesure la logique jusqu'à la vague 45 et compte les dessins. Dans Unreal, `stat unit` et `stat scenerendering` donnent le reste.
+- Pour juger la vitesse réelle, tester en *Standalone Game* ou en version packagée *Shipping* : l'éditeur est nettement plus lent.
 
 ## Tester sans Unreal
 

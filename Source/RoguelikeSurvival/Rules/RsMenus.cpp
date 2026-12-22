@@ -975,7 +975,8 @@ void Game::DrawFloating()
 	for (const DamageText& t : battle->texts)
 	{
 		if (!Project({t.pos.x, t.pos.y, 150 + 130 * t.age}, at)) continue;
-		const float alpha = Clamp(2 - t.age * 2.8f, 0, 1), size = (t.crit || t.onHero ? 34.f : 24.f) * (1 + .5f * std::max(0.f, 1 - t.age * 8));
+		// Taille par paliers : chaque nouvelle taille oblige le moteur à redessiner tous les chiffres de la police.
+		const float alpha = Clamp(2 - t.age * 2.8f, 0, 1), size = (t.crit || t.onHero ? 34.f : 24.f) * (1 + .125f * std::ceil(4 * std::max(0.f, 1 - t.age * 8)));
 		const std::string n = N(t.amount);
 		ui.Text(at.x + 2, at.y + 2, n, size, Fade(0xff100e24, alpha), true, .5f);
 		ui.Text(at.x, at.y, n, size, Fade(t.onHero ? 0xffff5a5a : (t.crit ? kGold : kWhite), alpha), true, .5f);
@@ -1183,10 +1184,12 @@ void Game::Volumes(float x, float y, float width)
 void Game::DrawOptions()
 {
 	Header(Sym("gear"), "Options");
-	const Rect p{64, 220, 900, 330};
+	const Rect p{64, 220, 900, 480};
 	ui.Panel(p);
 	ui.Text(p.x + 50, p.y + 34, "Volume", 32, kGold, true);
 	Volumes(p.x + 50, p.y + 104, p.w - 100);
+	ui.Text(p.x + 50, p.y + 306, "Qualité graphique", 32, kGold, true);
+	ui.Tabs("qualite", {p.x + 50, p.y + 366, p.w - 100, 70}, {{"", "Fluide"}, {"", "Équilibrée"}, {"", "Élevée"}}, profile.quality);
 	if (Footer()) Open(Screen::Home);
 }
 

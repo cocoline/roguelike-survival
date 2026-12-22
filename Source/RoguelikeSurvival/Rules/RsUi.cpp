@@ -30,6 +30,26 @@ Rect Cross(Rect a, Rect b)
 constexpr const char* kKeyRows[2][5] = {{"1234567890", "AZERTYUIOP", "QSDFGHJKLM", "WXCVBN'-!?", "ÉÈÀÇÊÔÛÎ&+"}, {"1234567890", "azertyuiop", "qsdfghjklm", "wxcvbn'-!?", "éèàçêôûî&+"}};
 }
 
+void Layers(const std::vector<Cmd>& cmds, float width, float height, std::vector<int>& out)
+{
+	constexpr float cell = 32;
+	const int columns = static_cast<int>(width / cell) + 1, rows = static_cast<int>(height / cell) + 1;
+	std::vector<int> top(static_cast<size_t>(columns * rows), 0); // couche la plus haute déjà posée dans chaque case
+	out.assign(cmds.size(), 0);
+	for (size_t i = 0; i < cmds.size(); ++i)
+	{
+		const Cmd& c = cmds[i];
+		if (c.kind == CmdKind::Clip || c.kind == CmdKind::Unclip) continue;
+		// Marge : contours et lettres dépassent un peu de leur rectangle.
+		const auto index = [](float v, int count) { return static_cast<int>(Clamp(v / cell, 0, static_cast<float>(count - 1))); };
+		const int x0 = index(c.r.x - 4, columns), x1 = index(c.r.R() + 4, columns), y0 = index(c.r.y - 4, rows), y1 = index(c.r.B() + 4, rows);
+		int layer = 0;
+		for (int y = y0; y <= y1; ++y) for (int x = x0; x <= x1; ++x) layer = std::max(layer, top[static_cast<size_t>(y * columns + x)]);
+		out[i] = ++layer;
+		for (int y = y0; y <= y1; ++y) for (int x = x0; x <= x1; ++x) top[static_cast<size_t>(y * columns + x)] = layer;
+	}
+}
+
 const char* KeyName(Button b)
 {
 	constexpr const char* names[] = {"Entrée", "Échap", "F", "R", "C", "V", "P"};

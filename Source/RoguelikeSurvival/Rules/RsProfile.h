@@ -43,6 +43,8 @@ public:
 	std::string selectedHero, selectedWorld;
 	/** Réglages de volume, de 0 à 1. */
 	float musicVolume = .65f, soundVolume = .85f;
+	/** Qualité graphique : 0 fluide, 1 équilibrée, 2 élevée. */
+	int quality = 2;
 
 	/** Complète le profil avec le contenu de base (nouvelle partie, ou contenu ajouté depuis). */
 	void Prepare(const Content& content);

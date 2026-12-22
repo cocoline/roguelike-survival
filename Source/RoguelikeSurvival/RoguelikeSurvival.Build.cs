@@ -9,6 +9,6 @@ public class RoguelikeSurvival : ModuleRules
 		bUseUnity = false;
 		PublicIncludePaths.Add(ModuleDirectory);
 		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "InputCore", "ProceduralMeshComponent" });
-		PrivateDependencyModuleNames.AddRange(new[] { "Slate", "SlateCore" });
+		PrivateDependencyModuleNames.AddRange(new[] { "MeshDescription", "Slate", "SlateCore", "StaticMeshDescription" });
 	}
 }

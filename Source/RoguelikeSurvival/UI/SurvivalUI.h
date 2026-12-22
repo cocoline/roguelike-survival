@@ -39,6 +39,7 @@ public:
 private:
 	TWeakObjectPtr<ASurvivalPlayerController> Owner;
 	mutable FSlateBrush BoxBrush;
+	mutable std::vector<int> Layers;
 	std::string Typed;
 	bool bTyping = false;
 	bool bErase = false;

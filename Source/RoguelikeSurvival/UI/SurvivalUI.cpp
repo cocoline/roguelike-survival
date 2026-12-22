@@ -7,6 +7,7 @@
 #include "Rendering/DrawElements.h"
 #include "Rendering/SlateRenderer.h"
 #include "Styling/CoreStyle.h"
+#include <unordered_map>
 
 namespace SurvivalUI
 {
@@ -34,8 +35,23 @@ FVector2D SSurvivalUI::ComputeDesiredSize(float LayoutScaleMultiplier) const { r
 
 float SSurvivalUI::Measure(const std::string& Text, float Size, bool bBold)
 {
-	const auto Width = FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(ToFString(Text), SurvivalUI::Font(Size, bBold)).X;
-	return static_cast<float>(Width);
+	// Les mêmes textes reviennent à chaque image : une seule mesure suffit.
+	static std::unordered_map<std::string, float> Known;
+	std::string Key = Text;
+	Key += bBold ? '\x01' : '\x02';
+	Key += std::to_string(FMath::RoundToInt(Size * 100.f));
+	const auto Found = Known.find(Key);
+	if (Found != Known.end())
+	{
+		return Found->second;
+	}
+	if (Known.size() > 4000)
+	{
+		Known.clear();
+	}
+	const float Width = static_cast<float>(FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(ToFString(Text), SurvivalUI::Font(Size, bBold)).X);
+	Known.emplace(std::move(Key), Width);
+	return Width;
 }
 
 void SSurvivalUI::SetTyping(bool bInTyping)
@@ -100,10 +116,15 @@ int32 SSurvivalUI::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeom
 	{
 		return AllottedGeometry.ToPaintGeometry(FVector2f(R.w, R.h), FSlateLayoutTransform(Scale, FVector2f(R.x * Scale, R.y * Scale)));
 	};
-	// Une couche par commande : l'ordre de dessin est exactement celui de la liste.
+	// Les éléments qui ne se touchent pas partagent une couche : Slate les dessine alors ensemble.
+	rs::ui::Layers(Core->ui.cmds, Core->ui.W, Core->ui.H, Layers);
 	int32 Clips = 0;
-	for (const rs::ui::Cmd& Cmd : Core->ui.cmds)
+	int32 Highest = LayerId;
+	for (size_t Index = 0; Index < Core->ui.cmds.size(); ++Index)
 	{
+		const rs::ui::Cmd& Cmd = Core->ui.cmds[Index];
+		const int32 Layer = LayerId + Layers[Index];
+		Highest = FMath::Max(Highest, Layer);
 		const bool bVisible = Cmd.r.w > 0.f && Cmd.r.h > 0.f;
 		switch (Cmd.kind)
 		{
@@ -114,17 +135,17 @@ int32 SSurvivalUI::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeom
 				BoxBrush.OutlineSettings.CornerRadii = FVector4(Cmd.radius, Cmd.radius, Cmd.radius, Cmd.radius);
 				BoxBrush.OutlineSettings.Color = FSlateColor(bOutline ? SurvivalUI::Color(Cmd.border) : FLinearColor::Transparent);
 				BoxBrush.OutlineSettings.Width = bOutline ? Cmd.stroke : 0.f;
-				FSlateDrawElement::MakeBox(OutDrawElements, ++LayerId, Place(Cmd.r), &BoxBrush, ESlateDrawEffect::None, SurvivalUI::Color(Cmd.color));
+				FSlateDrawElement::MakeBox(OutDrawElements, Layer, Place(Cmd.r), &BoxBrush, ESlateDrawEffect::None, SurvivalUI::Color(Cmd.color));
 			}
 			break;
 		case rs::ui::CmdKind::Image:
 			if (const FSlateBrush* Icon = bVisible ? Controller->FindIcon(Cmd.text) : nullptr)
 			{
-				FSlateDrawElement::MakeBox(OutDrawElements, ++LayerId, Place(Cmd.r), Icon, ESlateDrawEffect::None, SurvivalUI::Color(Cmd.color));
+				FSlateDrawElement::MakeBox(OutDrawElements, Layer, Place(Cmd.r), Icon, ESlateDrawEffect::None, SurvivalUI::Color(Cmd.color));
 			}
 			break;
 		case rs::ui::CmdKind::Text:
-			FSlateDrawElement::MakeText(OutDrawElements, ++LayerId, Place(Cmd.r), ToFString(Cmd.text), SurvivalUI::Font(Cmd.size, Cmd.bold), ESlateDrawEffect::None, SurvivalUI::Color(Cmd.color));
+			FSlateDrawElement::MakeText(OutDrawElements, Layer, Place(Cmd.r), ToFString(Cmd.text), SurvivalUI::Font(Cmd.size, Cmd.bold), ESlateDrawEffect::None, SurvivalUI::Color(Cmd.color));
 			break;
 		case rs::ui::CmdKind::Clip:
 			OutDrawElements.PushClip(FSlateClippingZone(Place(Cmd.r)));
@@ -143,5 +164,5 @@ int32 SSurvivalUI::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeom
 	{
 		OutDrawElements.PopClip();
 	}
-	return LayerId;
+	return Highest;
 }

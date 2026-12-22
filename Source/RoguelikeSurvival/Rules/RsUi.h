@@ -153,6 +153,11 @@ private:
 	void Frame(Rect r, float radius);
 };
 
+/**
+ * Couche de dessin de chaque commande : deux éléments qui se touchent gardent leur ordre, les autres partagent une couche,
+ * ce qui permet au moteur de les dessiner ensemble.
+ */
+void Layers(const std::vector<Cmd>& cmds, float width, float height, std::vector<int>& out);
 const char* KeyName(Button b);
 /** Nombre de lettres (et non d'octets) d'un texte UTF-8, et retrait de la dernière. */
 size_t Letters(const std::string& s);

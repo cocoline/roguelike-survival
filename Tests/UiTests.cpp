@@ -122,6 +122,18 @@ static void Check(Player& p, const char* name)
 		if (c.kind == ui::CmdKind::Image && drawn.insert(c.text).second && !icons.Draw(c.text, 32).size) { ++failures; std::printf("ECHEC %s : pas d'image pour %s\n", name, c.text.c_str()); }
 	}
 	EXPECT(depth == 0);
+	// Deux éléments qui se chevauchent gardent leur ordre une fois regroupés en couches.
+	std::vector<int> layers;
+	const auto& cmds = p.game->ui.cmds;
+	ui::Layers(cmds, p.W, 1080, layers);
+	int swapped = 0;
+	for (size_t i = 0; i < cmds.size(); ++i)
+		for (size_t j = i + 1; j < cmds.size() && layers[i]; ++j)
+		{
+			const ui::Rect a = cmds[i].r, b = cmds[j].r;
+			swapped += layers[j] && layers[j] <= layers[i] && a.x < b.R() && b.x < a.R() && a.y < b.B() && b.y < a.B();
+		}
+	EXPECT(swapped == 0);
 }
 
 static void EverythingIsReachableWithAPad()

@@ -8,6 +8,7 @@
 #include "Styling/SlateBrush.h"
 #include "Templates/SharedPointer.h"
 #include "Templates/UniquePtr.h"
+#include <unordered_map>
 #include "SurvivalPlayerController.generated.h"
 
 class ALowPolyStage;
@@ -64,7 +65,7 @@ private:
 	TUniquePtr<rs::IconMaker> IconMaker;
 	TFuture<std::vector<rs::Image>> IconTask;
 	std::vector<FIconRequest> IconBatch;
-	std::map<std::string, FIcon> Icons;
+	std::unordered_map<std::string, FIcon> Icons;
 	/** Partagé avec le fil audio, qui peut le lire encore un instant après la fermeture. */
 	std::shared_ptr<rs::Mixer> Mixer;
 	/** Ces calculs n'utilisent aucun membre : inutile de les attendre pour quitter. */
@@ -73,6 +74,7 @@ private:
 	std::map<std::string, std::shared_ptr<const rs::Track>> Tracks;
 	std::string PlayingTrack;
 	int32 ShownRevision = -1;
+	int32 ShownQuality = -1;
 	rs::ui::Device Device = rs::ui::Device::Mouse;
 	rs::Vec2 LastMouse;
 
@@ -81,6 +83,7 @@ private:
 	bool AnyPressed(std::initializer_list<FKey> Keys) const;
 	void ReceiveIcons();
 	void RequestIcons(float Scale);
+	void ApplyQuality();
 	void StartAudio();
 	void UpdateAudio();
 };
