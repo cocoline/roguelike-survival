@@ -2,7 +2,7 @@
 	"FileVersion": 3,
 	"EngineAssociation": "5.7",
 	"Category": "",
-	"Description": "Roguelike survival low poly : 10 heros, 20 armes et sorts, 10 mondes, vagues infinies et mode creatif.",
+	"Description": "Polybraves, roguelike survival low poly : 10 heros, 20 armes et sorts, 10 mondes, vagues infinies et mode creatif.",
 	"Modules": [
 		{
 			"Name": "RoguelikeSurvival",

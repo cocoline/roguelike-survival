@@ -1,6 +1,8 @@
-# Roguelike Survival
+# Polybraves
 
 Roguelike survival low poly pour Unreal Engine 5 (C++). Vagues infinies, un boss toutes les 5 vagues, la partie s'arrête à la mort du héros.
+
+Le projet, le module et la sauvegarde gardent leur nom technique `RoguelikeSurvival`.
 
 ![Menu principal](Docs/menu.png)
 ![Combat en forêt](Docs/combat.png)

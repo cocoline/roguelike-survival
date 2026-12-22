@@ -207,10 +207,10 @@ void Game::DrawHome()
 {
 	Coins(ui.W - 40, 34);
 	ui.Image({30, 30, 560, 230}, "fx:glow", 0x606a5aff);
-	ui.Text(78, 58, "ROGUELIKE", 92, 0xff0c0a1c, true);
-	ui.Text(72, 50, "ROGUELIKE", 92, kWhite, true);
-	ui.Text(78, 142, "SURVIVAL", 92, 0xff0c0a1c, true);
-	ui.Text(72, 134, "SURVIVAL", 92, kGold, true);
+	ui.Text(78, 58, "POLY", 104, 0xff0c0a1c, true);
+	ui.Text(72, 50, "POLY", 104, kWhite, true);
+	ui.Text(78, 146, "BRAVES", 104, 0xff0c0a1c, true);
+	ui.Text(72, 138, "BRAVES", 104, kGold, true);
 	struct Entry { const char* name; const char* detail; const char* icon; Screen target; };
 	constexpr Entry entries[] = {
 		{"Jouer", "Choisir un héros et un monde", "play", Screen::Play}, {"Héros", "Skins, accessoires, compétences", "hero", Screen::Heroes},
