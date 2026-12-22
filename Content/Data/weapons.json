@@ -1,0 +1,1326 @@
+[
+ {
+  "id": "dague",
+  "name": "Dagues de Lancer",
+  "type": "arme",
+  "pattern": "projectile",
+  "model": "dagger",
+  "description": "Lance des dagues vers l'ennemi le plus proche.",
+  "base": {"damage": 9, "cooldown": 0.75, "range": 1100, "speed": 1500, "radius": 22, "count": 1},
+  "evolutions": [
+   {"name": "Dague ébréchée", "color": "#d5dde6"},
+   {
+    "name": "Paire jumelle",
+    "color": "#ced6ee",
+    "add": {"count": 1.0},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "gelee_verte", "count": 14},
+      {"id": "glande_a_venin", "count": 5},
+      {"id": "croc_de_pleine_lune", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Dagues venimeuses",
+    "color": "#c6c8f5",
+    "add": {"poison": 4.0},
+    "mul": {"damage": 1.25},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "verrue_geante", "count": 12},
+      {"id": "sucs_digestifs", "count": 6},
+      {"id": "sang_d_hydre", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Pluie de lames",
+    "color": "#c7bdfd",
+    "add": {"count": 2.0},
+    "mul": {"cooldown": 0.8},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "chair_dessechee", "count": 22},
+      {"id": "anneau_de_mort", "count": 5},
+      {"id": "moelle_enchantee", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Crocs du Vide",
+    "color": "#cdafff",
+    "add": {"pierce": 3.0, "crit": 0.25},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "lambeau_d_ombre", "count": 26},
+      {"id": "estomac_sans_fond", "count": 8},
+      {"id": "origine_du_monde", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "hache",
+  "name": "Hache Tournoyante",
+  "type": "arme",
+  "pattern": "boomerang",
+  "model": "axe",
+  "description": "Une hache qui revient toujours à son maître.",
+  "base": {"damage": 14, "cooldown": 1.7, "range": 620, "speed": 900, "radius": 45, "count": 1, "pierce": 99},
+  "evolutions": [
+   {"name": "Hachette de bûcheron", "color": "#b9c2c9"},
+   {
+    "name": "Hache de guerre",
+    "color": "#b4bed1",
+    "add": {"knockback": 120.0},
+    "mul": {"damage": 1.4},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "fil_de_soie", "count": 14},
+      {"id": "griffe_d_alpha", "count": 3},
+      {"id": "oeil_de_loup_argente", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Double tranchant",
+    "color": "#adb3d8",
+    "add": {"count": 1.0},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "roche_en_fusion", "count": 18},
+      {"id": "griffe_ardente", "count": 4},
+      {"id": "contrat_brule", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Hache sanglante",
+    "color": "#aaa6e0",
+    "add": {"leech": 0.05},
+    "mul": {"radius": 1.25},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "poussiere_de_liche", "count": 16},
+      {"id": "crane_fele", "count": 7},
+      {"id": "corde_d_ame", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Ouragan d'acier",
+    "color": "#b29ee8",
+    "add": {"count": 2.0},
+    "mul": {"range": 1.35},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "griffe_d_antimatiere", "count": 26},
+      {"id": "pensee_primordiale", "count": 6},
+      {"id": "serment_cosmique", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "lance",
+  "name": "Lance Perforante",
+  "type": "arme",
+  "pattern": "beam",
+  "model": "spear",
+  "description": "Une estocade qui traverse toute une ligne d'ennemis.",
+  "base": {"damage": 17, "cooldown": 1.25, "range": 520, "radius": 42, "count": 1},
+  "evolutions": [
+   {"name": "Pique de milice", "color": "#e8d9a0"},
+   {
+    "name": "Lance longue",
+    "color": "#f0f097",
+    "mul": {"range": 1.4},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "pelage_lunaire", "count": 8},
+      {"id": "croc_de_loup", "count": 5},
+      {"id": "graine_du_premier_arbre", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Lance barbelée",
+    "color": "#e1f78d",
+    "add": {"slow": 0.35},
+    "mul": {"damage": 1.3},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "ecaille_cendree", "count": 12},
+      {"id": "queue_fourchue", "count": 6},
+      {"id": "aile_incandescente", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Trident royal",
+    "color": "#caff82",
+    "add": {"count": 2.0, "arc": 40.0},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "ecaille_rouge", "count": 22},
+      {"id": "toxine_marine", "count": 7},
+      {"id": "larme_de_l_ocean", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Perce-Ciel",
+    "color": "#a6ff73",
+    "add": {"stun": 0.6},
+    "mul": {"range": 1.5, "damage": 1.4},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "matiere_noire", "count": 20},
+      {"id": "insigne_stellaire", "count": 8},
+      {"id": "supernova_en_bouteille", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "arbalete",
+  "name": "Arbalète Lourde",
+  "type": "arme",
+  "pattern": "projectile",
+  "model": "crossbow",
+  "description": "Des carreaux lents, puissants et perforants.",
+  "base": {"damage": 26, "cooldown": 1.6, "range": 1400, "speed": 1700, "radius": 24, "count": 1, "pierce": 2},
+  "evolutions": [
+   {"name": "Arbalète de chasse", "color": "#9c6b3f"},
+   {
+    "name": "Carreaux d'acier",
+    "color": "#a48238",
+    "add": {"pierce": 2.0},
+    "mul": {"damage": 1.2},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "plume_brune", "count": 14},
+      {"id": "bracelet_de_djinn", "count": 5},
+      {"id": "perle_des_profondeurs_arides", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Carreaux explosifs",
+    "color": "#ab9e31",
+    "add": {"splash": 130.0},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "boule_de_neige", "count": 18},
+      {"id": "ivoire_fossile", "count": 4},
+      {"id": "larme_de_yeti", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Répétition",
+    "color": "#a5b328",
+    "mul": {"cooldown": 0.6},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "epine_de_globe", "count": 22},
+      {"id": "crete_de_leviathan", "count": 5},
+      {"id": "perle_orangee", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Baliste portative",
+    "color": "#8abb1f",
+    "add": {"knockback": 260.0},
+    "mul": {"damage": 1.8, "radius": 1.6},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "tole_draconique", "count": 20},
+      {"id": "patte_articulee", "count": 8},
+      {"id": "carburant_instable", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "fleau",
+  "name": "Fléau d'Acier",
+  "type": "arme",
+  "pattern": "orbit",
+  "model": "mace",
+  "description": "Des masses tournent sans fin autour du héros.",
+  "base": {"damage": 10, "cooldown": 0.5, "range": 190, "speed": 2.6, "radius": 42, "count": 2},
+  "evolutions": [
+   {"name": "Fléau rouillé", "color": "#8f98a3"},
+   {
+    "name": "Fléau à trois têtes",
+    "color": "#8b93ab",
+    "add": {"count": 1.0},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "poussiere_tournoyante", "count": 14},
+      {"id": "dent_fouisseuse", "count": 3},
+      {"id": "scarabee_sacre", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Chaînes allongées",
+    "color": "#8788b2",
+    "mul": {"range": 1.35, "speed": 1.15},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "laine_de_mammouth", "count": 12},
+      {"id": "griffe_de_yeti", "count": 6},
+      {"id": "coeur_du_blizzard", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Fléau étourdissant",
+    "color": "#8c82ba",
+    "add": {"stun": 0.35},
+    "mul": {"damage": 1.35},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "ecaille_abyssale", "count": 16},
+      {"id": "pince_brisee", "count": 7},
+      {"id": "oeil_des_profondeurs", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Constellation de fer",
+    "color": "#977bc2",
+    "add": {"count": 3.0},
+    "mul": {"radius": 1.3},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "elytre_brillant", "count": 26},
+      {"id": "aile_prismatique", "count": 8},
+      {"id": "troisieme_oeil", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "fouet",
+  "name": "Fouet d'Épines",
+  "type": "arme",
+  "pattern": "arc",
+  "model": "whip",
+  "description": "Balaye un large arc devant le héros.",
+  "base": {"damage": 12, "cooldown": 1.0, "range": 340, "arc": 120, "count": 1},
+  "evolutions": [
+   {"name": "Liane sèche", "color": "#5b8f3c"},
+   {
+    "name": "Ronces vives",
+    "color": "#469736",
+    "add": {"poison": 5.0},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "segment_de_ver", "count": 8},
+      {"id": "amulette_fendue", "count": 5},
+      {"id": "dard_de_l_imperatrice", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Fouet long",
+    "color": "#2f9e35",
+    "add": {"arc": 30.0},
+    "mul": {"range": 1.35},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "petale_charnu", "count": 18},
+      {"id": "tete_d_hydre", "count": 4},
+      {"id": "pierre_de_crapaud", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Double claquement",
+    "color": "#28a648",
+    "add": {"count": 1.0},
+    "mul": {"damage": 1.15},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "boulon", "count": 22},
+      {"id": "valve_sous_pression", "count": 7},
+      {"id": "blueprint_originel", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Étreinte de la Dryade",
+    "color": "#1fae62",
+    "add": {"leech": 0.06, "slow": 0.4, "arc": 90.0},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "poudre_irisee", "count": 26},
+      {"id": "pupille_abyssale", "count": 6},
+      {"id": "vision_souterraine", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "bombe",
+  "name": "Bombe Artisanale",
+  "type": "arme",
+  "pattern": "strike",
+  "model": "bomb",
+  "description": "Jetée au cœur de la mêlée, elle explose après un court délai.",
+  "base": {"damage": 28, "cooldown": 2.3, "range": 800, "radius": 170, "duration": 0.8, "count": 1},
+  "evolutions": [
+   {"name": "Pétard mouillé", "color": "#34373d"},
+   {
+    "name": "Bombe à clous",
+    "color": "#363845",
+    "add": {"slow": 0.25},
+    "mul": {"damage": 1.3},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "touffe_de_yeti", "count": 14},
+      {"id": "corne_de_yeti", "count": 3},
+      {"id": "souffle_de_l_hiver", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Grappe explosive",
+    "color": "#3a384c",
+    "add": {"count": 2.0},
+    "mul": {"radius": 0.9},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "ecaille_bourbeuse", "count": 12},
+      {"id": "langue_collante", "count": 6},
+      {"id": "dernier_soupir", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Bombe incendiaire",
+    "color": "#413854",
+    "add": {"burn": 12.0},
+    "mul": {"radius": 1.25},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "os_poli", "count": 22},
+      {"id": "carquois_maudit", "count": 7},
+      {"id": "heaume_perdu", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Ogive naine",
+    "color": "#4a385c",
+    "add": {"knockback": 350.0},
+    "mul": {"damage": 1.8, "radius": 1.5},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "cil_petrifie", "count": 20},
+      {"id": "iris_fendu", "count": 8},
+      {"id": "noyau_de_titan", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "faux",
+  "name": "Faux Spectrale",
+  "type": "arme",
+  "pattern": "arc",
+  "model": "scythe",
+  "description": "Fauche tout autour du héros.",
+  "base": {"damage": 16, "cooldown": 1.7, "range": 250, "arc": 360, "count": 1},
+  "evolutions": [
+   {"name": "Faux du paysan", "color": "#8fe0c8"},
+   {
+    "name": "Faux affûtée",
+    "color": "#86e8df",
+    "add": {"crit": 0.2},
+    "mul": {"damage": 1.2},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "fourrure_grise", "count": 14},
+      {"id": "seve_doree", "count": 5},
+      {"id": "gland_eternel", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Moisson d'âmes",
+    "color": "#7ce1ef",
+    "add": {"leech": 0.08},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "corne_de_diablotin", "count": 18},
+      {"id": "braise_volante", "count": 6},
+      {"id": "ame_du_volcan", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Lame d'outre-monde",
+    "color": "#71caf7",
+    "mul": {"range": 1.4, "cooldown": 0.85},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "fleche_brisee", "count": 22},
+      {"id": "etendard_en_lambeaux", "count": 5},
+      {"id": "echo_d_une_ame", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "La Grande Faucheuse",
+    "color": "#65abff",
+    "add": {"count": 1.0, "crit": 0.15},
+    "mul": {"damage": 1.5},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "metal_celeste", "count": 26},
+      {"id": "ceinture_d_asteroides", "count": 6},
+      {"id": "voeu_exauce", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "pistolet",
+  "name": "Pistolet à Silex",
+  "type": "arme",
+  "pattern": "projectile",
+  "model": "pistol",
+  "description": "Une gerbe de plombs à courte portée.",
+  "base": {"damage": 7, "cooldown": 1.15, "range": 560, "speed": 1600, "radius": 18, "count": 4, "arc": 36},
+  "evolutions": [
+   {"name": "Pétoire", "color": "#e0a84a"},
+   {
+    "name": "Canon scié",
+    "color": "#e8cc3f",
+    "add": {"count": 3.0, "arc": 14.0},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "ecorce_noueuse", "count": 14},
+      {"id": "bois_de_coeur", "count": 3},
+      {"id": "mycelium_ancestral", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Balles ricochet",
+    "color": "#e6ef32",
+    "add": {"split": 1.0},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "membrane_roussie", "count": 18},
+      {"id": "veine_de_lave", "count": 4},
+      {"id": "flamme_vivante", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Poudre rapide",
+    "color": "#c1f725",
+    "mul": {"cooldown": 0.65, "range": 1.2},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "plaque_d_armure_noire", "count": 16},
+      {"id": "drap_hante", "count": 7},
+      {"id": "regard_petrifie", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Tromblon du Capitaine",
+    "color": "#93ff17",
+    "add": {"count": 4.0, "knockback": 180.0},
+    "mul": {"damage": 1.35},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "croute_stellaire", "count": 20},
+      {"id": "queue_de_comete", "count": 8},
+      {"id": "regard_de_l_infini", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "piege",
+  "name": "Pièges à Mâchoires",
+  "type": "arme",
+  "pattern": "trap",
+  "model": "trap",
+  "description": "Sème des pièges qui se referment sur les imprudents.",
+  "base": {"damage": 30, "cooldown": 1.8, "range": 130, "radius": 110, "duration": 12, "count": 1, "stun": 0.5},
+  "evolutions": [
+   {"name": "Collet", "color": "#7d6a55"},
+   {
+    "name": "Mâchoires dentées",
+    "color": "#857752",
+    "mul": {"damage": 1.45},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "racine_tordue", "count": 8},
+      {"id": "chapeau_tachete", "count": 5},
+      {"id": "joyau_gelatineux", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Champ piégé",
+    "color": "#8c894f",
+    "add": {"count": 1.0},
+    "mul": {"duration": 1.4},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "basalte_lourd", "count": 12},
+      {"id": "glande_de_feu", "count": 6},
+      {"id": "detonateur_ancien", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Pièges empoisonnés",
+    "color": "#88944a",
+    "add": {"poison": 14.0},
+    "mul": {"radius": 1.2},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "carapace_de_crabe", "count": 22},
+      {"id": "dent_de_murene", "count": 7},
+      {"id": "perle_de_la_reine", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Gueule du Léviathan",
+    "color": "#7c9c44",
+    "add": {"count": 1.0, "stun": 0.8},
+    "mul": {"damage": 1.5},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "huile_noire", "count": 26},
+      {"id": "compas_d_or", "count": 6},
+      {"id": "coeur_d_automate", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "feu",
+  "name": "Boule de Feu",
+  "type": "sort",
+  "pattern": "projectile",
+  "model": "orb",
+  "description": "Explose à l'impact et enflamme les ennemis.",
+  "base": {"damage": 15, "cooldown": 1.35, "range": 1100, "speed": 950, "radius": 34, "count": 1, "splash": 120, "burn": 3},
+  "evolutions": [
+   {"name": "Flammèche", "color": "#ff7a2a"},
+   {
+    "name": "Boule ardente",
+    "color": "#ffa01b",
+    "add": {"burn": 5.0},
+    "mul": {"damage": 1.15},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "bandelette_usee", "count": 14},
+      {"id": "pince_doree", "count": 3},
+      {"id": "venin_ambre", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Déflagration",
+    "color": "#ffcd0b",
+    "add": {"knockback": 140.0},
+    "mul": {"splash": 1.5},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "toison_epaisse", "count": 12},
+      {"id": "croc_gele", "count": 6},
+      {"id": "regard_nocturne", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Trinité de feu",
+    "color": "#feff00",
+    "add": {"count": 2.0},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "peau_visqueuse", "count": 22},
+      {"id": "couronne_corallienne", "count": 5},
+      {"id": "etincelle_abyssale", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Soleil Miniature",
+    "color": "#c8ff00",
+    "mul": {"damage": 1.6, "splash": 1.35, "radius": 1.8},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "plan_froisse", "count": 20},
+      {"id": "servomoteur", "count": 8},
+      {"id": "moteur_perpetuel", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "eclair",
+  "name": "Éclair en Chaîne",
+  "type": "sort",
+  "pattern": "chain",
+  "model": "bolt",
+  "description": "La foudre bondit d'un ennemi à l'autre.",
+  "base": {"damage": 12, "cooldown": 1.3, "range": 800, "count": 1, "chain": 3},
+  "evolutions": [
+   {"name": "Étincelle", "color": "#7ad8ff"},
+   {
+    "name": "Arc voltaïque",
+    "color": "#6bb4ff",
+    "add": {"chain": 2.0},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "plaque_imperiale", "count": 8},
+      {"id": "dard_empoisonne", "count": 5},
+      {"id": "oeil_hypnotique", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Foudre paralysante",
+    "color": "#5b8aff",
+    "add": {"stun": 0.4},
+    "mul": {"damage": 1.25},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "bave_de_crapaud", "count": 18},
+      {"id": "medaillon_rouille", "count": 6},
+      {"id": "grimoire_moisi", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Orage",
+    "color": "#4c5aff",
+    "add": {"count": 1.0, "chain": 2.0},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "voile_marin", "count": 16},
+      {"id": "cloche_luminescente", "count": 7},
+      {"id": "bec_du_kraken", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Colère de Zeus",
+    "color": "#573dff",
+    "add": {"chain": 5.0, "crit": 0.2},
+    "mul": {"damage": 1.5},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "humeur_vitreuse", "count": 26},
+      {"id": "amethyste_royale", "count": 6},
+      {"id": "cristal_chantant", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "glace",
+  "name": "Nova de Glace",
+  "type": "sort",
+  "pattern": "nova",
+  "model": "snow",
+  "description": "Une onde de froid qui ralentit tout sur son passage.",
+  "base": {"damage": 11, "cooldown": 2.4, "radius": 300, "slow": 0.35, "count": 1},
+  "evolutions": [
+   {"name": "Frisson", "color": "#a8e8ff"},
+   {
+    "name": "Onde polaire",
+    "color": "#99ceff",
+    "mul": {"radius": 1.25},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "fourrure_blanche", "count": 14},
+      {"id": "serre_givree", "count": 5},
+      {"id": "sceptre_polaire", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Gel profond",
+    "color": "#89afff",
+    "add": {"slow": 0.25, "stun": 0.3},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "vase_noire", "count": 18},
+      {"id": "louche_ensorcelee", "count": 4},
+      {"id": "sang_ancien", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Double hiver",
+    "color": "#7a88ff",
+    "add": {"count": 1.0},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "plaque_d_acier", "count": 22},
+      {"id": "chaudiere_intacte", "count": 5},
+      {"id": "puce_prototype", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Zéro Absolu",
+    "color": "#7a6bff",
+    "add": {"stun": 0.7},
+    "mul": {"radius": 1.4, "damage": 1.8},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "croute_de_geode", "count": 20},
+      {"id": "prisme_brise", "count": 8},
+      {"id": "coeur_de_quartz", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "poison",
+  "name": "Nuage Toxique",
+  "type": "sort",
+  "pattern": "zone",
+  "model": "cloud",
+  "description": "Un nuage corrosif stagne sur les ennemis.",
+  "base": {"damage": 5, "cooldown": 3.0, "range": 750, "radius": 170, "duration": 4, "count": 1, "poison": 2},
+  "evolutions": [
+   {"name": "Vapeur âcre", "color": "#9ad03a"},
+   {
+    "name": "Miasme",
+    "color": "#78d82f",
+    "add": {"poison": 4.0},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "plume_blanche", "count": 14},
+      {"id": "diademe_glace", "count": 3},
+      {"id": "flocon_parfait", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Brume étendue",
+    "color": "#4ddf23",
+    "mul": {"radius": 1.35, "duration": 1.25},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "herbe_maudite", "count": 12},
+      {"id": "trompe_aceree", "count": 6},
+      {"id": "essence_de_miasme", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Pestilence",
+    "color": "#19e717",
+    "add": {"count": 1.0, "slow": 0.3},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "ectoplasme", "count": 22},
+      {"id": "aile_de_pierre", "count": 7},
+      {"id": "souffle_d_outre_tombe", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Peste Noire",
+    "color": "#09ef37",
+    "add": {"poison": 12.0, "count": 1.0, "leech": 0.03},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "poussiere_d_etoile", "count": 26},
+      {"id": "retine_nebuleuse", "count": 8},
+      {"id": "singularite_draconique", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "meteore",
+  "name": "Pluie de Météores",
+  "type": "sort",
+  "pattern": "strike",
+  "model": "meteor",
+  "description": "Des rochers en feu s'abattent sur le champ de bataille.",
+  "base": {"damage": 24, "cooldown": 2.8, "range": 1000, "radius": 150, "duration": 1.0, "count": 2},
+  "evolutions": [
+   {"name": "Cailloux célestes", "color": "#ff5a3a"},
+   {
+    "name": "Averse ardente",
+    "color": "#ff7a2b",
+    "add": {"count": 1.0, "burn": 4.0},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "spore_rouge", "count": 14},
+      {"id": "couronne_gluante", "count": 3},
+      {"id": "coeur_de_gelee_royale", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Impact lourd",
+    "color": "#ffa01b",
+    "add": {"stun": 0.4},
+    "mul": {"damage": 1.35},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "peau_ignifugee", "count": 18},
+      {"id": "meche_eternelle", "count": 6},
+      {"id": "trident_de_pyros", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Champ de cratères",
+    "color": "#ffcd0c",
+    "add": {"count": 3.0},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "gravier_maudit", "count": 22},
+      {"id": "cote_draconique", "count": 5},
+      {"id": "faim_eternelle", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Extinction",
+    "color": "#feff00",
+    "add": {"burn": 14.0},
+    "mul": {"radius": 1.6, "damage": 1.6},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "larme_cosmique", "count": 26},
+      {"id": "aile_galactique", "count": 6},
+      {"id": "silence_absolu", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "pierre",
+  "name": "Bouclier de Pierre",
+  "type": "sort",
+  "pattern": "orbit",
+  "model": "rock",
+  "description": "Des rochers protecteurs gravitent et repoussent l'ennemi.",
+  "base": {"damage": 13, "cooldown": 0.5, "range": 185, "speed": 1.9, "radius": 52, "count": 3, "knockback": 140},
+  "evolutions": [
+   {"name": "Galets", "color": "#a08c74"},
+   {
+    "name": "Rochers massifs",
+    "color": "#a89a6f",
+    "add": {"knockback": 80.0},
+    "mul": {"radius": 1.3},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "mucus_royal", "count": 8},
+      {"id": "noyau_de_gelee", "count": 5},
+      {"id": "soie_d_emeraude", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Rempart mouvant",
+    "color": "#afad6a",
+    "add": {"count": 2.0},
+    "mul": {"speed": 1.2},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "poudre_noire", "count": 18},
+      {"id": "sceau_demoniaque", "count": 4},
+      {"id": "coeur_de_magma", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Granit runique",
+    "color": "#a8b764",
+    "add": {"slow": 0.3},
+    "mul": {"damage": 1.6},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "vertebre_colossale", "count": 16},
+      {"id": "ongle_de_goule", "count": 7},
+      {"id": "phylactere", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Ceinture d'Atlas",
+    "color": "#99bf5c",
+    "add": {"count": 3.0, "stun": 0.3},
+    "mul": {"range": 1.4},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "ecaille_nebuleuse", "count": 20},
+      {"id": "masque_du_vide", "count": 8},
+      {"id": "fragment_de_trou_noir", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "arcane",
+  "name": "Rayon Arcanique",
+  "type": "sort",
+  "pattern": "beam",
+  "model": "wand",
+  "description": "Un rayon d'énergie pure qui ne connaît pas d'obstacle.",
+  "base": {"damage": 14, "cooldown": 1.6, "range": 950, "radius": 34, "count": 1},
+  "evolutions": [
+   {"name": "Trait d'apprenti", "color": "#c07aff"},
+   {
+    "name": "Rayon focalisé",
+    "color": "#d86bff",
+    "add": {"crit": 0.1},
+    "mul": {"damage": 1.35},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "carapace_sableuse", "count": 14},
+      {"id": "crochet_creux", "count": 5},
+      {"id": "masque_du_pharaon", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Prisme",
+    "color": "#f65bff",
+    "add": {"count": 2.0, "arc": 50.0},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "chaine_infernale", "count": 12},
+      {"id": "noyau_magmatique", "count": 6},
+      {"id": "flamme_de_dragon", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Rayon entropique",
+    "color": "#ff4ce3",
+    "add": {"burn": 8.0},
+    "mul": {"radius": 1.7},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "tentacule_urticant", "count": 22},
+      {"id": "encre_de_kraken", "count": 5},
+      {"id": "nageoire_ecarlate", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Annihilation",
+    "color": "#ff3db8",
+    "add": {"count": 1.0},
+    "mul": {"cooldown": 0.6, "damage": 1.4},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "rivet_massif", "count": 20},
+      {"id": "lentille_optique", "count": 8},
+      {"id": "memoire_fidele", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "esprit",
+  "name": "Esprit Gardien",
+  "type": "sort",
+  "pattern": "summon",
+  "model": "spirit",
+  "description": "Un esprit combat à vos côtés.",
+  "base": {"damage": 12, "cooldown": 0.8, "range": 900, "speed": 520, "radius": 70, "count": 1},
+  "evolutions": [
+   {"name": "Feu follet", "color": "#8affd8"},
+   {
+    "name": "Esprit loup",
+    "color": "#7bffef",
+    "mul": {"speed": 1.4, "damage": 1.2},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "mue_de_cobra", "count": 14},
+      {"id": "sceptre_brise", "count": 3},
+      {"id": "plume_solaire", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Duo spectral",
+    "color": "#6bf2ff",
+    "add": {"count": 1.0},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "dentelle_de_givre", "count": 12},
+      {"id": "givre_pur", "count": 6},
+      {"id": "chapeau_enchante", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Esprit glacial",
+    "color": "#5ccfff",
+    "add": {"slow": 0.4},
+    "mul": {"cooldown": 0.75},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "ventouse_geante", "count": 16},
+      {"id": "machoire_de_piranha", "count": 7},
+      {"id": "bulle_d_air_eternelle", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Avatar Ancestral",
+    "color": "#4da5ff",
+    "add": {"count": 2.0, "splash": 110.0},
+    "mul": {"damage": 1.4},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "eclat_violet", "count": 26},
+      {"id": "geode_fermee", "count": 8},
+      {"id": "oeuf_de_diamant", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "rune",
+  "name": "Runes Explosives",
+  "type": "sort",
+  "pattern": "trap",
+  "model": "rune",
+  "description": "Des glyphes invisibles... jusqu'à ce qu'il soit trop tard.",
+  "base": {"damage": 22, "cooldown": 1.5, "range": 220, "radius": 150, "duration": 10, "count": 1},
+  "evolutions": [
+   {"name": "Glyphe tremblant", "color": "#ff9ad0"},
+   {
+    "name": "Rune de feu",
+    "color": "#ff8bb0",
+    "add": {"burn": 8.0},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "lin_funeraire", "count": 8},
+      {"id": "bec_crochu", "count": 5},
+      {"id": "souhait_scelle", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Rune jumelle",
+    "color": "#ff7b8a",
+    "add": {"count": 1.0},
+    "mul": {"radius": 1.1},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "aile_translucide", "count": 18},
+      {"id": "bulle_durcie", "count": 6},
+      {"id": "orbe_de_vase", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Rune de foudre",
+    "color": "#ff7a6c",
+    "add": {"chain": 3.0, "stun": 0.3},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "helice_tordue", "count": 22},
+      {"id": "machoire_d_acier", "count": 7},
+      {"id": "processeur_draconique", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Sceau de l'Apocalypse",
+    "color": "#ff8e5d",
+    "mul": {"radius": 1.7, "damage": 1.9},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "quartz_brut", "count": 26},
+      {"id": "mandibule_royale", "count": 6},
+      {"id": "emeraude_vivante", "count": 1}
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "trounoir",
+  "name": "Trou Noir",
+  "type": "sort",
+  "pattern": "zone",
+  "model": "hole",
+  "description": "Aspire les ennemis et les broie lentement.",
+  "base": {"damage": 7, "cooldown": 5.0, "range": 800, "radius": 230, "duration": 3, "count": 1, "pull": 180},
+  "evolutions": [
+   {"name": "Faille", "color": "#6a4ad0"},
+   {
+    "name": "Puits de gravité",
+    "color": "#8440d8",
+    "add": {"pull": 120.0},
+    "mul": {"radius": 1.15},
+    "cost": {
+     "gold": 250,
+     "resources": [
+      {"id": "eclat_de_glace", "count": 14},
+      {"id": "nez_de_carotte", "count": 5},
+      {"id": "defense_primordiale", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Horizon étiré",
+    "color": "#a535df",
+    "add": {"slow": 0.3},
+    "mul": {"duration": 1.5},
+    "cost": {
+     "gold": 1500,
+     "resources": [
+      {"id": "residu_toxique", "count": 18},
+      {"id": "couronne_de_nenuphar", "count": 4},
+      {"id": "bulbe_vorace", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Étoiles binaires",
+    "color": "#ce29e7",
+    "add": {"count": 1.0},
+    "mul": {"damage": 1.2},
+    "cost": {
+     "gold": 6000,
+     "resources": [
+      {"id": "engrenage", "count": 22},
+      {"id": "reacteur_d_aile", "count": 5},
+      {"id": "microressort_parfait", "count": 1}
+     ]
+    }
+   },
+   {
+    "name": "Fin des Temps",
+    "color": "#ef1cde",
+    "add": {"pull": 200.0},
+    "mul": {"damage": 2.2, "radius": 1.4},
+    "cost": {
+     "gold": 20000,
+     "resources": [
+      {"id": "chitine_doree", "count": 20},
+      {"id": "gemme_incrustee", "count": 8},
+      {"id": "ultrason_cristallise", "count": 1}
+     ]
+    }
+   }
+  ]
+ }
+]

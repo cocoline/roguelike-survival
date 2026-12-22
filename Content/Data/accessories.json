@@ -1,0 +1,272 @@
+[
+ {
+  "id": "casquette_usee",
+  "name": "Casquette usée",
+  "slot": "tete",
+  "model": "cap",
+  "color": "#b04a3a",
+  "price": 150,
+  "stats": {"max_hp": 0.04}
+ },
+ {
+  "id": "bandeau_du_novice",
+  "name": "Bandeau du novice",
+  "slot": "tete",
+  "model": "band",
+  "color": "#e0e0e0",
+  "price": 300,
+  "stats": {"xp": 0.05}
+ },
+ {
+  "id": "chapeau_de_paille",
+  "name": "Chapeau de paille",
+  "slot": "tete",
+  "model": "straw",
+  "color": "#e0c070",
+  "price": 600,
+  "stats": {"regen": 0.6}
+ },
+ {
+  "id": "casque_de_mineur",
+  "name": "Casque de mineur",
+  "slot": "tete",
+  "model": "miner",
+  "color": "#f0c030",
+  "price": 1200,
+  "stats": {"gold": 0.1}
+ },
+ {
+  "id": "masque_de_renard",
+  "name": "Masque de renard",
+  "slot": "tete",
+  "model": "fox",
+  "color": "#f08a3a",
+  "price": 2200,
+  "stats": {"dodge": 0.03}
+ },
+ {
+  "id": "haut_de_forme",
+  "name": "Haut-de-forme",
+  "slot": "tete",
+  "model": "tophat",
+  "color": "#25252d",
+  "price": 4000,
+  "stats": {"crit_chance": 0.05}
+ },
+ {
+  "id": "bonnet_de_lutin",
+  "name": "Bonnet de lutin",
+  "slot": "tete",
+  "model": "elf",
+  "color": "#3aa04a",
+  "price": 6500,
+  "stats": {"attack_speed": 0.07}
+ },
+ {
+  "id": "casque_a_cornes",
+  "name": "Casque à cornes",
+  "slot": "tete",
+  "model": "horned",
+  "color": "#9aa0a8",
+  "price": 10000,
+  "stats": {"damage": 0.1}
+ },
+ {
+  "id": "couronne_de_cristal",
+  "name": "Couronne de cristal",
+  "slot": "tete",
+  "model": "crystalcrown",
+  "color": "#8ae0ff",
+  "price": 18000,
+  "stats": {"area": 0.12}
+ },
+ {
+  "id": "aureole_dechue",
+  "name": "Auréole déchue",
+  "slot": "tete",
+  "model": "darkhalo",
+  "color": "#d03aff",
+  "price": 35000,
+  "stats": {"damage": 0.12, "crit_damage": 0.25}
+ },
+ {
+  "id": "petite_cape",
+  "name": "Petite cape",
+  "slot": "dos",
+  "model": "cape",
+  "color": "#a03a3a",
+  "price": 200,
+  "stats": {"move_speed": 0.03}
+ },
+ {
+  "id": "sac_a_dos",
+  "name": "Sac à dos",
+  "slot": "dos",
+  "model": "backpack",
+  "color": "#8a6a3a",
+  "price": 400,
+  "stats": {"pickup": 0.2}
+ },
+ {
+  "id": "carquois_de_rechange",
+  "name": "Carquois de rechange",
+  "slot": "dos",
+  "model": "quiver",
+  "color": "#6a4a2a",
+  "price": 900,
+  "stats": {"attack_speed": 0.04}
+ },
+ {
+  "id": "bouclier_dorsal",
+  "name": "Bouclier dorsal",
+  "slot": "dos",
+  "model": "shield",
+  "color": "#7a8a9a",
+  "price": 1600,
+  "stats": {"armor": 2}
+ },
+ {
+  "id": "carapace_de_tortue",
+  "name": "Carapace de tortue",
+  "slot": "dos",
+  "model": "shell",
+  "color": "#4a8a4a",
+  "price": 3000,
+  "stats": {"armor": 3, "thorns": 5}
+ },
+ {
+  "id": "cape_de_vampire",
+  "name": "Cape de vampire",
+  "slot": "dos",
+  "model": "cape",
+  "color": "#5a1020",
+  "price": 5200,
+  "stats": {"lifesteal": 0.015}
+ },
+ {
+  "id": "ailes_de_papillon",
+  "name": "Ailes de papillon",
+  "slot": "dos",
+  "model": "butterfly",
+  "color": "#5ac0f0",
+  "price": 8000,
+  "stats": {"move_speed": 0.08}
+ },
+ {
+  "id": "reacteur_dorsal",
+  "name": "Réacteur dorsal",
+  "slot": "dos",
+  "model": "jetpack",
+  "color": "#c0c0c8",
+  "price": 13000,
+  "stats": {"move_speed": 0.06, "dodge": 0.04}
+ },
+ {
+  "id": "ailes_de_demon",
+  "name": "Ailes de démon",
+  "slot": "dos",
+  "model": "demonwings",
+  "color": "#7a1a2a",
+  "price": 22000,
+  "stats": {"damage": 0.12, "lifesteal": 0.01}
+ },
+ {
+  "id": "ailes_d_archange",
+  "name": "Ailes d'archange",
+  "slot": "dos",
+  "model": "angelwings",
+  "color": "#fff8e0",
+  "price": 45000,
+  "stats": {"revive": 1, "max_hp": 0.1}
+ },
+ {
+  "id": "bague_de_cuivre",
+  "name": "Bague de cuivre",
+  "slot": "bijou",
+  "model": "ring",
+  "color": "#c07a4a",
+  "price": 250,
+  "stats": {"damage": 0.03}
+ },
+ {
+  "id": "collier_de_dents",
+  "name": "Collier de dents",
+  "slot": "bijou",
+  "model": "necklace",
+  "color": "#f0ead8",
+  "price": 500,
+  "stats": {"crit_chance": 0.02}
+ },
+ {
+  "id": "broche_feuille",
+  "name": "Broche feuille",
+  "slot": "bijou",
+  "model": "leaf",
+  "color": "#5ac04a",
+  "price": 1000,
+  "stats": {"regen": 1}
+ },
+ {
+  "id": "montre_a_gousset",
+  "name": "Montre à gousset",
+  "slot": "bijou",
+  "model": "watch",
+  "color": "#e0c04a",
+  "price": 1800,
+  "stats": {"attack_speed": 0.05}
+ },
+ {
+  "id": "amulette_de_rubis",
+  "name": "Amulette de rubis",
+  "slot": "bijou",
+  "model": "amulet",
+  "color": "#e02a4a",
+  "price": 3200,
+  "stats": {"max_hp": 0.1}
+ },
+ {
+  "id": "orbe_domestique",
+  "name": "Orbe domestique",
+  "slot": "bijou",
+  "model": "orbpet",
+  "color": "#8a6af0",
+  "price": 5500,
+  "stats": {"area": 0.08}
+ },
+ {
+  "id": "porte_bonheur",
+  "name": "Porte-bonheur",
+  "slot": "bijou",
+  "model": "clover",
+  "color": "#3ad05a",
+  "price": 9000,
+  "stats": {"gold": 0.2}
+ },
+ {
+  "id": "oeil_de_dragon",
+  "name": "Œil de dragon",
+  "slot": "bijou",
+  "model": "eye",
+  "color": "#ff8a2a",
+  "price": 15000,
+  "stats": {"boss_damage": 0.2}
+ },
+ {
+  "id": "fee_de_poche",
+  "name": "Fée de poche",
+  "slot": "bijou",
+  "model": "fairy",
+  "color": "#ffd0f0",
+  "price": 25000,
+  "stats": {"regen": 3, "xp": 0.1}
+ },
+ {
+  "id": "etoile_captive",
+  "name": "Étoile captive",
+  "slot": "bijou",
+  "model": "starpet",
+  "color": "#fff08a",
+  "price": 50000,
+  "stats": {"projectiles": 1}
+ }
+]

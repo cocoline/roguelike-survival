@@ -1,0 +1,102 @@
+[
+ {
+  "id": "force_brute",
+  "name": "Force brute",
+  "stats": {"damage": 0.12}
+ },
+ {
+  "id": "celerite",
+  "name": "Célérité",
+  "stats": {"attack_speed": 0.1}
+ },
+ {
+  "id": "vitalite",
+  "name": "Vitalité",
+  "stats": {"max_hp": 0.15}
+ },
+ {
+  "id": "cuirasse",
+  "name": "Cuirasse",
+  "stats": {"armor": 2}
+ },
+ {
+  "id": "second_souffle",
+  "name": "Second souffle",
+  "stats": {"regen": 1.2}
+ },
+ {
+  "id": "pieds_legers",
+  "name": "Pieds légers",
+  "stats": {"move_speed": 0.07}
+ },
+ {
+  "id": "oeil_de_lynx",
+  "name": "Œil de lynx",
+  "stats": {"crit_chance": 0.06}
+ },
+ {
+  "id": "cruaute",
+  "name": "Cruauté",
+  "stats": {"crit_damage": 0.25}
+ },
+ {
+  "id": "ampleur",
+  "name": "Ampleur",
+  "stats": {"area": 0.12}
+ },
+ {
+  "id": "multiplication",
+  "name": "Multiplication",
+  "stats": {"projectiles": 1}
+ },
+ {
+  "id": "vampirisme",
+  "name": "Vampirisme",
+  "stats": {"lifesteal": 0.01}
+ },
+ {
+  "id": "aimant",
+  "name": "Aimant",
+  "stats": {"pickup": 0.3}
+ },
+ {
+  "id": "cupidite",
+  "name": "Cupidité",
+  "stats": {"gold": 0.2}
+ },
+ {
+  "id": "sagesse",
+  "name": "Sagesse",
+  "stats": {"xp": 0.15}
+ },
+ {
+  "id": "reflexes",
+  "name": "Réflexes",
+  "stats": {"dodge": 0.04}
+ },
+ {
+  "id": "arme_fetiche",
+  "name": "Arme fétiche",
+  "stats": {"unique_damage": 0.2}
+ },
+ {
+  "id": "chasseur_de_boss",
+  "name": "Chasseur de boss",
+  "stats": {"boss_damage": 0.2}
+ },
+ {
+  "id": "ronces",
+  "name": "Ronces",
+  "stats": {"thorns": 8}
+ },
+ {
+  "id": "persistance",
+  "name": "Persistance",
+  "stats": {"duration": 0.2}
+ },
+ {
+  "id": "pacte_de_sang",
+  "name": "Pacte de sang",
+  "stats": {"damage": 0.25, "max_hp": -0.1}
+ }
+]

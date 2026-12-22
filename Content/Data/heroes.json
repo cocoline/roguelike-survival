@@ -1,0 +1,2890 @@
+[
+ {
+  "id": "aldric",
+  "name": "Aldric",
+  "title": "le Chevalier",
+  "description": "Solide, loyal et toujours en première ligne.",
+  "hp": 120,
+  "speed": 390,
+  "armor": 2,
+  "head": "helmet",
+  "unlock": null,
+  "evolutions": [
+   {
+    "name": "Écuyer",
+    "stats": {}
+   },
+   {
+    "name": "Chevalier",
+    "stats": {"max_hp": 0.15, "armor": 2}
+   },
+   {
+    "name": "Capitaine",
+    "stats": {"damage": 0.2, "armor": 2}
+   },
+   {
+    "name": "Paladin",
+    "stats": {"regen": 2, "max_hp": 0.2}
+   },
+   {
+    "name": "Roi-Légende",
+    "stats": {"damage": 0.35, "armor": 5, "revive": 1}
+   }
+  ],
+  "skins": [
+   {
+    "id": "aldric_armure_d_ecuyer",
+    "name": "Armure d'écuyer",
+    "colors": ["#8fa3b8", "#3f5f9a", "#e0b84a", "#ffd9b5"],
+    "feature": "none",
+    "unlock": null
+   },
+   {
+    "id": "aldric_garde_royal",
+    "name": "Garde royal",
+    "colors": ["#b03a3a", "#f0d060", "#ffffff", "#ffd9b5"],
+    "feature": "plume",
+    "unlock": {"type": "hero_level", "value": 8, "target": "aldric"}
+   },
+   {
+    "id": "aldric_chevalier_noir",
+    "name": "Chevalier noir",
+    "colors": ["#2f3138", "#5a5f6a", "#c03a3a", "#ffd9b5"],
+    "feature": "horns",
+    "unlock": {"type": "hero_kills", "value": 400, "target": "aldric"}
+   },
+   {
+    "id": "aldric_croise",
+    "name": "Croisé",
+    "colors": ["#f0f0ea", "#c03a3a", "#d8b04a", "#ffd9b5"],
+    "feature": "plume",
+    "unlock": {"type": "hero_wave", "value": 10, "target": "aldric"}
+   },
+   {
+    "id": "aldric_templier_d_or",
+    "name": "Templier d'or",
+    "colors": ["#e8bf4a", "#8a5a1a", "#ffffff", "#ffd9b5"],
+    "feature": "halo",
+    "unlock": {"type": "monster_kills", "value": 150, "target": "gelee_des_bois"}
+   },
+   {
+    "id": "aldric_givre_acier",
+    "name": "Givre-acier",
+    "colors": ["#a8d8f0", "#3a6a9a", "#ffffff", "#ffd9b5"],
+    "feature": "spikes",
+    "unlock": {"type": "hero_evolution", "value": 3, "target": "aldric"}
+   },
+   {
+    "id": "aldric_chevalier_de_jade",
+    "name": "Chevalier de jade",
+    "colors": ["#4aa878", "#1f5a44", "#f0e0a0", "#ffd9b5"],
+    "feature": "plume",
+    "unlock": {"type": "monster_kills", "value": 5, "target": "roi_gelee"}
+   },
+   {
+    "id": "aldric_spectre_d_armure",
+    "name": "Spectre d'armure",
+    "colors": ["#5a6a8a", "#8affd8", "#2a2f45", "#ffd9b5"],
+    "feature": "aura",
+    "unlock": {"type": "weapon_level", "value": 40, "target": "hache"}
+   },
+   {
+    "id": "aldric_seigneur_draconique",
+    "name": "Seigneur draconique",
+    "colors": ["#8a2a2a", "#ff9a3a", "#2a1a1a", "#ffd9b5"],
+    "feature": "wings",
+    "unlock": {"type": "hero_wave", "value": 25, "target": "aldric"}
+   },
+   {
+    "id": "aldric_roi_solaire",
+    "name": "Roi solaire",
+    "colors": ["#fff0b0", "#f0a03a", "#ffffff", "#ffd9b5"],
+    "feature": "crown",
+    "unlock": {"type": "hero_level", "value": 100, "target": "aldric"}
+   }
+  ],
+  "branches": ["Rempart", "Lame", "Commandement"],
+  "tree": [
+   {
+    "id": "aldric_00",
+    "name": "Peau d'acier",
+    "branch": 0,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"armor": 1}
+   },
+   {
+    "id": "aldric_01",
+    "name": "Endurance",
+    "branch": 0,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["aldric_00"],
+    "stats": {"max_hp": 0.04}
+   },
+   {
+    "id": "aldric_02",
+    "name": "Épines du bouclier",
+    "branch": 0,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["aldric_01"],
+    "stats": {"thorns": 4}
+   },
+   {
+    "id": "aldric_03",
+    "name": "Dernier rempart",
+    "branch": 0,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["aldric_02"],
+    "stats": {"dodge": 0.03, "regen": 0.5}
+   },
+   {
+    "id": "aldric_10",
+    "name": "Bras ferme",
+    "branch": 1,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"unique_damage": 0.04}
+   },
+   {
+    "id": "aldric_11",
+    "name": "Allonge",
+    "branch": 1,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["aldric_10"],
+    "stats": {},
+    "weapon": {
+     "mul": {"range": 1.03}
+    }
+   },
+   {
+    "id": "aldric_12",
+    "name": "Large taille",
+    "branch": 1,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["aldric_11"],
+    "stats": {},
+    "weapon": {
+     "add": {"arc": 10.0}
+    }
+   },
+   {
+    "id": "aldric_13",
+    "name": "Frappe jugement",
+    "branch": 1,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["aldric_12"],
+    "stats": {"crit_chance": 0.04, "crit_damage": 0.1}
+   },
+   {
+    "id": "aldric_20",
+    "name": "Pas cadencé",
+    "branch": 2,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"move_speed": 0.015}
+   },
+   {
+    "id": "aldric_21",
+    "name": "Inspiration",
+    "branch": 2,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["aldric_20"],
+    "stats": {"damage": 0.025}
+   },
+   {
+    "id": "aldric_22",
+    "name": "Butin de guerre",
+    "branch": 2,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["aldric_21"],
+    "stats": {"gold": 0.06}
+   },
+   {
+    "id": "aldric_23",
+    "name": "Tueur de géants",
+    "branch": 2,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["aldric_22"],
+    "stats": {"boss_damage": 0.1}
+   },
+   {
+    "id": "aldric_ult",
+    "name": "Serment Éternel",
+    "branch": 1,
+    "tier": 4,
+    "maxRank": 1,
+    "cost": 10,
+    "requires": ["aldric_03", "aldric_13", "aldric_23"],
+    "requiresAny": true,
+    "stats": {"revive": 1, "max_hp": 0.2},
+    "weapon": {
+     "add": {"count": 1.0}
+    }
+   }
+  ],
+  "weapon": {
+   "id": "u_aldric",
+   "name": "Épée du Serment",
+   "type": "arme",
+   "pattern": "arc",
+   "model": "sword",
+   "description": "Une large taille qui ne manque jamais d'honneur.",
+   "base": {"damage": 17, "cooldown": 0.85, "range": 270, "arc": 130, "count": 1},
+   "evolutions": [
+    {"name": "Lame d'écuyer", "color": "#f2f2f2"},
+    {
+     "name": "Lame bénie",
+     "color": "#faeeeb",
+     "add": {"arc": 30.0},
+     "mul": {"damage": 1.3}
+    },
+    {
+     "name": "Lame d'onde",
+     "color": "#ffede0",
+     "mul": {"range": 1.35}
+    },
+    {
+     "name": "Riposte double",
+     "color": "#ffeed1",
+     "add": {"count": 1.0}
+    },
+    {
+     "name": "Excalibur",
+     "color": "#fff5c2",
+     "add": {"leech": 0.05, "arc": 60.0},
+     "mul": {"damage": 1.6}
+    }
+   ]
+  }
+ },
+ {
+  "id": "lyra",
+  "name": "Lyra",
+  "title": "l'Archère",
+  "description": "Elle ne rate jamais, ou alors c'était exprès.",
+  "hp": 85,
+  "speed": 440,
+  "armor": 0,
+  "head": "hood",
+  "unlock": {"type": "world_wave", "value": 5, "target": "foret"},
+  "evolutions": [
+   {
+    "name": "Éclaireuse",
+    "stats": {}
+   },
+   {
+    "name": "Rôdeuse",
+    "stats": {"crit_chance": 0.08}
+   },
+   {
+    "name": "Tireuse d'élite",
+    "stats": {"attack_speed": 0.15, "move_speed": 0.05}
+   },
+   {
+    "name": "Gardienne sylvestre",
+    "stats": {"damage": 0.2, "dodge": 0.05}
+   },
+   {
+    "name": "Voix de la Forêt",
+    "stats": {"projectiles": 1, "crit_damage": 0.4}
+   }
+  ],
+  "skins": [
+   {
+    "id": "lyra_cape_forestiere",
+    "name": "Cape forestière",
+    "colors": ["#4a8a4a", "#6b4a2a", "#e8d8a0", "#e0ac7e"],
+    "feature": "none",
+    "unlock": null
+   },
+   {
+    "id": "lyra_automne",
+    "name": "Automne",
+    "colors": ["#c8702a", "#6a3a1a", "#f0c84a", "#e0ac7e"],
+    "feature": "feather",
+    "unlock": {"type": "hero_level", "value": 9, "target": "lyra"}
+   },
+   {
+    "id": "lyra_ombre_verte",
+    "name": "Ombre verte",
+    "colors": ["#2a4a3a", "#1a2a24", "#8af07a", "#e0ac7e"],
+    "feature": "mask",
+    "unlock": {"type": "hero_kills", "value": 450, "target": "lyra"}
+   },
+   {
+    "id": "lyra_chasseuse_polaire",
+    "name": "Chasseuse polaire",
+    "colors": ["#e8f0f6", "#6a90b0", "#f0a03a", "#e0ac7e"],
+    "feature": "ears",
+    "unlock": {"type": "hero_wave", "value": 11, "target": "lyra"}
+   },
+   {
+    "id": "lyra_rose_sauvage",
+    "name": "Rose sauvage",
+    "colors": ["#d86a90", "#5a8a4a", "#ffffff", "#e0ac7e"],
+    "feature": "flower",
+    "unlock": {"type": "monster_kills", "value": 160, "target": "momie_errante"}
+   },
+   {
+    "id": "lyra_oeil_de_faucon",
+    "name": "Œil de faucon",
+    "colors": ["#8a6a4a", "#e0c89a", "#3a2a1a", "#e0ac7e"],
+    "feature": "feather",
+    "unlock": {"type": "hero_evolution", "value": 3, "target": "lyra"}
+   },
+   {
+    "id": "lyra_dryade",
+    "name": "Dryade",
+    "colors": ["#7ab84a", "#8a5a2a", "#f0a0c0", "#e0ac7e"],
+    "feature": "antlers",
+    "unlock": {"type": "monster_kills", "value": 5, "target": "pharaon_sans_nom"}
+   },
+   {
+    "id": "lyra_lune_d_argent",
+    "name": "Lune d'argent",
+    "colors": ["#c8d0e8", "#4a5a9a", "#ffffff", "#e0ac7e"],
+    "feature": "halo",
+    "unlock": {"type": "hero_boss_kills", "value": 20, "target": "lyra"}
+   },
+   {
+    "id": "lyra_traqueuse_infernale",
+    "name": "Traqueuse infernale",
+    "colors": ["#5a1a1a", "#ff6a2a", "#1a0a0a", "#e0ac7e"],
+    "feature": "horns",
+    "unlock": {"type": "world_wave", "value": 20, "target": "volcan"}
+   },
+   {
+    "id": "lyra_esprit_ancestral",
+    "name": "Esprit ancestral",
+    "colors": ["#a8ffd0", "#f0ffd8", "#4ac090", "#e0ac7e"],
+    "feature": "wings",
+    "unlock": {"type": "hero_level", "value": 100, "target": "lyra"}
+   }
+  ],
+  "branches": ["Précision", "Agilité", "Nature"],
+  "tree": [
+   {
+    "id": "lyra_00",
+    "name": "Œil vif",
+    "branch": 0,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"crit_chance": 0.01}
+   },
+   {
+    "id": "lyra_01",
+    "name": "Point faible",
+    "branch": 0,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["lyra_00"],
+    "stats": {"crit_damage": 0.05}
+   },
+   {
+    "id": "lyra_02",
+    "name": "Flèche lourde",
+    "branch": 0,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["lyra_01"],
+    "stats": {"unique_damage": 0.08}
+   },
+   {
+    "id": "lyra_03",
+    "name": "Tir perforant",
+    "branch": 0,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["lyra_02"],
+    "stats": {},
+    "weapon": {
+     "add": {"pierce": 1.0}
+    }
+   },
+   {
+    "id": "lyra_10",
+    "name": "Foulée légère",
+    "branch": 1,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"move_speed": 0.015}
+   },
+   {
+    "id": "lyra_11",
+    "name": "Doigts agiles",
+    "branch": 1,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["lyra_10"],
+    "stats": {"attack_speed": 0.02}
+   },
+   {
+    "id": "lyra_12",
+    "name": "Esquive feutrée",
+    "branch": 1,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["lyra_11"],
+    "stats": {"dodge": 0.015}
+   },
+   {
+    "id": "lyra_13",
+    "name": "Vent arrière",
+    "branch": 1,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["lyra_12"],
+    "stats": {},
+    "weapon": {
+     "mul": {"speed": 1.12, "range": 1.1}
+    }
+   },
+   {
+    "id": "lyra_20",
+    "name": "Baume végétal",
+    "branch": 2,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"regen": 0.2}
+   },
+   {
+    "id": "lyra_21",
+    "name": "Cueilleuse",
+    "branch": 2,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["lyra_20"],
+    "stats": {"pickup": 0.08}
+   },
+   {
+    "id": "lyra_22",
+    "name": "Pointes toxiques",
+    "branch": 2,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["lyra_21"],
+    "stats": {},
+    "weapon": {
+     "add": {"poison": 2.0}
+    }
+   },
+   {
+    "id": "lyra_23",
+    "name": "Écorce vive",
+    "branch": 2,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["lyra_22"],
+    "stats": {"max_hp": 0.08, "armor": 1}
+   },
+   {
+    "id": "lyra_ult",
+    "name": "Pluie Émeraude",
+    "branch": 1,
+    "tier": 4,
+    "maxRank": 1,
+    "cost": 10,
+    "requires": ["lyra_03", "lyra_13", "lyra_23"],
+    "requiresAny": true,
+    "stats": {"attack_speed": 0.15},
+    "weapon": {
+     "add": {"count": 2.0}
+    }
+   }
+  ],
+  "weapon": {
+   "id": "u_lyra",
+   "name": "Arc Sylvestre",
+   "type": "arme",
+   "pattern": "projectile",
+   "model": "bow",
+   "description": "Des flèches rapides et perforantes.",
+   "base": {"damage": 12, "cooldown": 0.6, "range": 1400, "speed": 2000, "radius": 20, "count": 1, "pierce": 1},
+   "evolutions": [
+    {"name": "Arc de frêne", "color": "#b8f07a"},
+    {
+     "name": "Flèche fendue",
+     "color": "#9af86f",
+     "add": {"count": 1.0}
+    },
+    {
+     "name": "Flèches de ronce",
+     "color": "#73ff63",
+     "add": {"poison": 5.0, "pierce": 1.0}
+    },
+    {
+     "name": "Volée sylvestre",
+     "color": "#54ff66",
+     "add": {"count": 2.0, "arc": 10.0}
+    },
+    {
+     "name": "Souffle de la Forêt",
+     "color": "#44ff7f",
+     "add": {"homing": 1.0, "pierce": 3.0},
+     "mul": {"damage": 1.35}
+    }
+   ]
+  }
+ },
+ {
+  "id": "ignis",
+  "name": "Ignis",
+  "title": "le Pyromancien",
+  "description": "Tout problème est soluble dans le feu.",
+  "hp": 80,
+  "speed": 395,
+  "armor": 0,
+  "head": "wizard",
+  "unlock": {"type": "kills", "value": 600},
+  "evolutions": [
+   {
+    "name": "Allumeur",
+    "stats": {}
+   },
+   {
+    "name": "Pyromancien",
+    "stats": {"area": 0.12}
+   },
+   {
+    "name": "Maître des braises",
+    "stats": {"damage": 0.22}
+   },
+   {
+    "name": "Seigneur du feu",
+    "stats": {"attack_speed": 0.15, "area": 0.12}
+   },
+   {
+    "name": "Avatar solaire",
+    "stats": {"damage": 0.4, "unique_damage": 0.25}
+   }
+  ],
+  "skins": [
+   {
+    "id": "ignis_robe_rougeoyante",
+    "name": "Robe rougeoyante",
+    "colors": ["#b83a2a", "#5a1a1a", "#f0b03a", "#a87048"],
+    "feature": "none",
+    "unlock": null
+   },
+   {
+    "id": "ignis_cendres",
+    "name": "Cendres",
+    "colors": ["#5a5a5f", "#2f2f33", "#ff7a2a", "#a87048"],
+    "feature": "mask",
+    "unlock": {"type": "hero_level", "value": 10, "target": "ignis"}
+   },
+   {
+    "id": "ignis_flamme_bleue",
+    "name": "Flamme bleue",
+    "colors": ["#2a5ad0", "#1a2a6a", "#8ae0ff", "#a87048"],
+    "feature": "aura",
+    "unlock": {"type": "hero_kills", "value": 500, "target": "ignis"}
+   },
+   {
+    "id": "ignis_forgeron",
+    "name": "Forgeron",
+    "colors": ["#7a4a2a", "#3a2a20", "#f0a03a", "#a87048"],
+    "feature": "beard",
+    "unlock": {"type": "hero_wave", "value": 12, "target": "ignis"}
+   },
+   {
+    "id": "ignis_phenix",
+    "name": "Phénix",
+    "colors": ["#ff8a2a", "#d03a1a", "#ffe070", "#a87048"],
+    "feature": "wings",
+    "unlock": {"type": "monster_kills", "value": 170, "target": "bonhomme_explosif"}
+   },
+   {
+    "id": "ignis_alchimiste",
+    "name": "Alchimiste",
+    "colors": ["#4a7a5a", "#e0d0a0", "#ff9a3a", "#a87048"],
+    "feature": "goggles",
+    "unlock": {"type": "hero_evolution", "value": 3, "target": "ignis"}
+   },
+   {
+    "id": "ignis_magma",
+    "name": "Magma",
+    "colors": ["#2f2020", "#ff5a1a", "#ffb03a", "#a87048"],
+    "feature": "spikes",
+    "unlock": {"type": "monster_kills", "value": 5, "target": "mammouth_ancien"}
+   },
+   {
+    "id": "ignis_sultan_des_sables",
+    "name": "Sultan des sables",
+    "colors": ["#e8c878", "#a03a5a", "#f0f0f0", "#a87048"],
+    "feature": "turban",
+    "unlock": {"type": "accessories", "value": 7}
+   },
+   {
+    "id": "ignis_demon_ardent",
+    "name": "Démon ardent",
+    "colors": ["#8a1a2a", "#1a0a10", "#ffcf4a", "#a87048"],
+    "feature": "horns",
+    "unlock": {"type": "ultra_resources", "value": 80}
+   },
+   {
+    "id": "ignis_supernova",
+    "name": "Supernova",
+    "colors": ["#fff0c0", "#ff9a4a", "#ff4a8a", "#a87048"],
+    "feature": "crown",
+    "unlock": {"type": "hero_level", "value": 100, "target": "ignis"}
+   }
+  ],
+  "branches": ["Combustion", "Explosion", "Foyer"],
+  "tree": [
+   {
+    "id": "ignis_00",
+    "name": "Tison",
+    "branch": 0,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"damage": 0.02}
+   },
+   {
+    "id": "ignis_01",
+    "name": "Brûlure vive",
+    "branch": 0,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["ignis_00"],
+    "stats": {},
+    "weapon": {
+     "add": {"burn": 1.0}
+    }
+   },
+   {
+    "id": "ignis_02",
+    "name": "Accélérant",
+    "branch": 0,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["ignis_01"],
+    "stats": {},
+    "weapon": {
+     "mul": {"burn": 1.1, "duration": 1.05}
+    }
+   },
+   {
+    "id": "ignis_03",
+    "name": "Embrasement",
+    "branch": 0,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["ignis_02"],
+    "stats": {"unique_damage": 0.15}
+   },
+   {
+    "id": "ignis_10",
+    "name": "Souffle large",
+    "branch": 1,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"area": 0.02}
+   },
+   {
+    "id": "ignis_11",
+    "name": "Poudre fine",
+    "branch": 1,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["ignis_10"],
+    "stats": {},
+    "weapon": {
+     "mul": {"splash": 1.03}
+    }
+   },
+   {
+    "id": "ignis_12",
+    "name": "Onde de choc",
+    "branch": 1,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["ignis_11"],
+    "stats": {},
+    "weapon": {
+     "add": {"knockback": 30.0}
+    }
+   },
+   {
+    "id": "ignis_13",
+    "name": "Réaction en chaîne",
+    "branch": 1,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["ignis_12"],
+    "stats": {},
+    "weapon": {
+     "add": {"split": 1.0}
+    }
+   },
+   {
+    "id": "ignis_20",
+    "name": "Chaleur vitale",
+    "branch": 2,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"regen": 0.2}
+   },
+   {
+    "id": "ignis_21",
+    "name": "Manteau ignifugé",
+    "branch": 2,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["ignis_20"],
+    "stats": {"armor": 0.6}
+   },
+   {
+    "id": "ignis_22",
+    "name": "Ferveur",
+    "branch": 2,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["ignis_21"],
+    "stats": {"attack_speed": 0.03}
+   },
+   {
+    "id": "ignis_23",
+    "name": "Sang bouillant",
+    "branch": 2,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["ignis_22"],
+    "stats": {"lifesteal": 0.01}
+   },
+   {
+    "id": "ignis_ult",
+    "name": "Éruption Finale",
+    "branch": 1,
+    "tier": 4,
+    "maxRank": 1,
+    "cost": 10,
+    "requires": ["ignis_03", "ignis_13", "ignis_23"],
+    "requiresAny": true,
+    "stats": {"damage": 0.2},
+    "weapon": {
+     "add": {"count": 1.0},
+     "mul": {"splash": 1.3}
+    }
+   }
+  ],
+  "weapon": {
+   "id": "u_ignis",
+   "name": "Brasier Vivant",
+   "type": "sort",
+   "pattern": "projectile",
+   "model": "fireorb",
+   "description": "Un brasier qui poursuit sa proie et explose.",
+   "base": {
+    "damage": 20,
+    "cooldown": 1.15,
+    "range": 1200,
+    "speed": 800,
+    "radius": 40,
+    "count": 1,
+    "splash": 150,
+    "burn": 5,
+    "homing": 1
+   },
+   "evolutions": [
+    {"name": "Braise", "color": "#ff4a1a"},
+    {
+     "name": "Brasier avide",
+     "color": "#ff710b",
+     "add": {"burn": 8.0}
+    },
+    {
+     "name": "Tête chercheuse",
+     "color": "#ffa100",
+     "mul": {"speed": 1.4, "cooldown": 0.8}
+    },
+    {
+     "name": "Phénix jumeaux",
+     "color": "#ffd600",
+     "add": {"count": 1.0},
+     "mul": {"splash": 1.2}
+    },
+    {
+     "name": "Cœur du Soleil",
+     "color": "#f2ff00",
+     "add": {"burn": 15.0},
+     "mul": {"damage": 1.7, "splash": 1.5}
+    }
+   ]
+  }
+ },
+ {
+  "id": "freya",
+  "name": "Freya",
+  "title": "la Chanteuse de Givre",
+  "description": "Sa voix gèle le sang, au sens propre.",
+  "hp": 95,
+  "speed": 385,
+  "armor": 1,
+  "head": "crownice",
+  "unlock": {"type": "world_wave", "value": 5, "target": "toundra"},
+  "evolutions": [
+   {
+    "name": "Choriste",
+    "stats": {}
+   },
+   {
+    "name": "Skalde",
+    "stats": {"max_hp": 0.12, "area": 0.08}
+   },
+   {
+    "name": "Voix du nord",
+    "stats": {"area": 0.15}
+   },
+   {
+    "name": "Reine des neiges",
+    "stats": {"damage": 0.25, "armor": 3}
+   },
+   {
+    "name": "Déesse de l'hiver",
+    "stats": {"area": 0.25, "regen": 3}
+   }
+  ],
+  "skins": [
+   {
+    "id": "freya_robe_d_hiver",
+    "name": "Robe d'hiver",
+    "colors": ["#8ac8e8", "#ffffff", "#4a7ab8", "#f5cfa8"],
+    "feature": "none",
+    "unlock": null
+   },
+   {
+    "id": "freya_aurore_boreale",
+    "name": "Aurore boréale",
+    "colors": ["#4ad0a0", "#8a5ad0", "#e0ffe8", "#f5cfa8"],
+    "feature": "aura",
+    "unlock": {"type": "hero_level", "value": 8, "target": "freya"}
+   },
+   {
+    "id": "freya_viking",
+    "name": "Viking",
+    "colors": ["#8a6a4a", "#c8c8d0", "#b03a3a", "#f5cfa8"],
+    "feature": "horns",
+    "unlock": {"type": "hero_kills", "value": 550, "target": "freya"}
+   },
+   {
+    "id": "freya_nuit_polaire",
+    "name": "Nuit polaire",
+    "colors": ["#1f2a4a", "#4a6ab0", "#c0e0ff", "#f5cfa8"],
+    "feature": "halo",
+    "unlock": {"type": "hero_wave", "value": 13, "target": "freya"}
+   },
+   {
+    "id": "freya_renarde_blanche",
+    "name": "Renarde blanche",
+    "colors": ["#f6f6fa", "#f0a080", "#3a3a4a", "#f5cfa8"],
+    "feature": "ears",
+    "unlock": {"type": "monster_kills", "value": 180, "target": "moustique_geant"}
+   },
+   {
+    "id": "freya_cristal_rose",
+    "name": "Cristal rose",
+    "colors": ["#f0a8d0", "#b05a9a", "#ffffff", "#f5cfa8"],
+    "feature": "spikes",
+    "unlock": {"type": "hero_evolution", "value": 3, "target": "freya"}
+   },
+   {
+    "id": "freya_banquise",
+    "name": "Banquise",
+    "colors": ["#d8f0ff", "#5ab0c8", "#f0f8ff", "#f5cfa8"],
+    "feature": "crown",
+    "unlock": {"type": "monster_kills", "value": 5, "target": "hydre_bourbeuse"}
+   },
+   {
+    "id": "freya_corbeau_du_nord",
+    "name": "Corbeau du nord",
+    "colors": ["#2a2a35", "#5a5a70", "#8ad0ff", "#f5cfa8"],
+    "feature": "feather",
+    "unlock": {"type": "weapon_level", "value": 40, "target": "feu"}
+   },
+   {
+    "id": "freya_esprit_du_lac",
+    "name": "Esprit du lac",
+    "colors": ["#3a8a9a", "#a0f0e0", "#ffffff", "#f5cfa8"],
+    "feature": "wings",
+    "unlock": {"type": "no_hit_waves", "value": 26}
+   },
+   {
+    "id": "freya_solstice_eternel",
+    "name": "Solstice éternel",
+    "colors": ["#fff0f8", "#f0d070", "#8ae0ff", "#f5cfa8"],
+    "feature": "crown",
+    "unlock": {"type": "hero_level", "value": 100, "target": "freya"}
+   }
+  ],
+  "branches": ["Givre", "Mélodie", "Banquise"],
+  "tree": [
+   {
+    "id": "freya_00",
+    "name": "Froid mordant",
+    "branch": 0,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"unique_damage": 0.04}
+   },
+   {
+    "id": "freya_01",
+    "name": "Engelures",
+    "branch": 0,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["freya_00"],
+    "stats": {},
+    "weapon": {
+     "add": {"slow": 0.01}
+    }
+   },
+   {
+    "id": "freya_02",
+    "name": "Prise dans la glace",
+    "branch": 0,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["freya_01"],
+    "stats": {},
+    "weapon": {
+     "add": {"stun": 0.08}
+    }
+   },
+   {
+    "id": "freya_03",
+    "name": "Hiver brutal",
+    "branch": 0,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["freya_02"],
+    "stats": {"damage": 0.08}
+   },
+   {
+    "id": "freya_10",
+    "name": "Portée vocale",
+    "branch": 1,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {},
+    "weapon": {
+     "mul": {"radius": 1.015}
+    }
+   },
+   {
+    "id": "freya_11",
+    "name": "Tempo",
+    "branch": 1,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["freya_10"],
+    "stats": {"attack_speed": 0.02}
+   },
+   {
+    "id": "freya_12",
+    "name": "Harmonie",
+    "branch": 1,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["freya_11"],
+    "stats": {"area": 0.03}
+   },
+   {
+    "id": "freya_13",
+    "name": "Écho",
+    "branch": 1,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["freya_12"],
+    "stats": {},
+    "weapon": {
+     "mul": {"cooldown": 0.92}
+    }
+   },
+   {
+    "id": "freya_20",
+    "name": "Peau de givre",
+    "branch": 2,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"armor": 0.5}
+   },
+   {
+    "id": "freya_21",
+    "name": "Sang froid",
+    "branch": 2,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["freya_20"],
+    "stats": {"max_hp": 0.04}
+   },
+   {
+    "id": "freya_22",
+    "name": "Miroir de glace",
+    "branch": 2,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["freya_21"],
+    "stats": {"thorns": 4}
+   },
+   {
+    "id": "freya_23",
+    "name": "Hibernation",
+    "branch": 2,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["freya_22"],
+    "stats": {"regen": 1.2}
+   },
+   {
+    "id": "freya_ult",
+    "name": "Âge Glaciaire",
+    "branch": 1,
+    "tier": 4,
+    "maxRank": 1,
+    "cost": 10,
+    "requires": ["freya_03", "freya_13", "freya_23"],
+    "requiresAny": true,
+    "stats": {"area": 0.2, "armor": 4},
+    "weapon": {
+     "add": {"count": 1.0}
+    }
+   }
+  ],
+  "weapon": {
+   "id": "u_freya",
+   "name": "Chant du Blizzard",
+   "type": "sort",
+   "pattern": "nova",
+   "model": "icestaff",
+   "description": "Une vague de gel qui part du cœur.",
+   "base": {"damage": 15, "cooldown": 1.5, "radius": 290, "slow": 0.4, "count": 1},
+   "evolutions": [
+    {"name": "Murmure froid", "color": "#dff6ff"},
+    {
+     "name": "Refrain de givre",
+     "color": "#d0e8ff",
+     "mul": {"radius": 1.2, "damage": 1.2}
+    },
+    {
+     "name": "Chœur glacé",
+     "color": "#c0d3ff",
+     "add": {"count": 1.0}
+    },
+    {
+     "name": "Requiem gelé",
+     "color": "#b1b8ff",
+     "add": {"stun": 0.6, "slow": 0.2}
+    },
+    {
+     "name": "Symphonie de l'Hiver",
+     "color": "#ada2ff",
+     "add": {"leech": 0.03},
+     "mul": {"radius": 1.4, "damage": 1.7}
+    }
+   ]
+  }
+ },
+ {
+  "id": "kaito",
+  "name": "Kaito",
+  "title": "l'Ombre",
+  "description": "On ne le voit qu'une fois. La dernière.",
+  "hp": 80,
+  "speed": 480,
+  "armor": 0,
+  "head": "ninja",
+  "unlock": {"type": "no_hit_waves", "value": 8},
+  "evolutions": [
+   {
+    "name": "Genin",
+    "stats": {}
+   },
+   {
+    "name": "Assassin",
+    "stats": {"crit_chance": 0.1}
+   },
+   {
+    "name": "Maître des ombres",
+    "stats": {"dodge": 0.1, "move_speed": 0.06}
+   },
+   {
+    "name": "Fantôme",
+    "stats": {"attack_speed": 0.2, "crit_damage": 0.3}
+   },
+   {
+    "name": "Éclipse vivante",
+    "stats": {"damage": 0.3, "projectiles": 1}
+   }
+  ],
+  "skins": [
+   {
+    "id": "kaito_tenue_de_nuit",
+    "name": "Tenue de nuit",
+    "colors": ["#2f3445", "#1f2230", "#c03a4a", "#ffd9b5"],
+    "feature": "none",
+    "unlock": null
+   },
+   {
+    "id": "kaito_lotus_rouge",
+    "name": "Lotus rouge",
+    "colors": ["#a02a35", "#2a1a20", "#f0d0a0", "#ffd9b5"],
+    "feature": "flower",
+    "unlock": {"type": "hero_level", "value": 9, "target": "kaito"}
+   },
+   {
+    "id": "kaito_brume",
+    "name": "Brume",
+    "colors": ["#a8b0c0", "#6a7080", "#ffffff", "#ffd9b5"],
+    "feature": "mask",
+    "unlock": {"type": "hero_kills", "value": 600, "target": "kaito"}
+   },
+   {
+    "id": "kaito_kitsune",
+    "name": "Kitsune",
+    "colors": ["#f0f0f0", "#e06a2a", "#2a2a2a", "#ffd9b5"],
+    "feature": "ears",
+    "unlock": {"type": "hero_wave", "value": 10, "target": "kaito"}
+   },
+   {
+    "id": "kaito_bambou",
+    "name": "Bambou",
+    "colors": ["#5a8a4a", "#2f4a2a", "#e0d8a0", "#ffd9b5"],
+    "feature": "straw",
+    "unlock": {"type": "monster_kills", "value": 190, "target": "chauve_braise"}
+   },
+   {
+    "id": "kaito_neon",
+    "name": "Néon",
+    "colors": ["#1a1a2a", "#f03ad0", "#3af0f0", "#ffd9b5"],
+    "feature": "aura",
+    "unlock": {"type": "hero_evolution", "value": 3, "target": "kaito"}
+   },
+   {
+    "id": "kaito_samourai",
+    "name": "Samouraï",
+    "colors": ["#8a2a2a", "#2a2a30", "#e0b84a", "#ffd9b5"],
+    "feature": "horns",
+    "unlock": {"type": "monster_kills", "value": 5, "target": "colosse_magmatique"}
+   },
+   {
+    "id": "kaito_cerisier",
+    "name": "Cerisier",
+    "colors": ["#f0b0c8", "#7a4a5a", "#ffffff", "#ffd9b5"],
+    "feature": "flower",
+    "unlock": {"type": "hero_boss_kills", "value": 20, "target": "kaito"}
+   },
+   {
+    "id": "kaito_oni",
+    "name": "Oni",
+    "colors": ["#c03030", "#1a1a1a", "#f0f0f0", "#ffd9b5"],
+    "feature": "horns",
+    "unlock": {"type": "hero_wave", "value": 29, "target": "kaito"}
+   },
+   {
+    "id": "kaito_dragon_celeste",
+    "name": "Dragon céleste",
+    "colors": ["#3a5ad0", "#f0d060", "#ffffff", "#ffd9b5"],
+    "feature": "crown",
+    "unlock": {"type": "hero_level", "value": 100, "target": "kaito"}
+   }
+  ],
+  "branches": ["Assassinat", "Ombre", "Shuriken"],
+  "tree": [
+   {
+    "id": "kaito_00",
+    "name": "Lame cachée",
+    "branch": 0,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"crit_chance": 0.01}
+   },
+   {
+    "id": "kaito_01",
+    "name": "Coup fatal",
+    "branch": 0,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["kaito_00"],
+    "stats": {"crit_damage": 0.06}
+   },
+   {
+    "id": "kaito_02",
+    "name": "Exécuteur",
+    "branch": 0,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["kaito_01"],
+    "stats": {"boss_damage": 0.06}
+   },
+   {
+    "id": "kaito_03",
+    "name": "Mille coupures",
+    "branch": 0,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["kaito_02"],
+    "stats": {"attack_speed": 0.06}
+   },
+   {
+    "id": "kaito_10",
+    "name": "Pas furtif",
+    "branch": 1,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"move_speed": 0.015}
+   },
+   {
+    "id": "kaito_11",
+    "name": "Feinte",
+    "branch": 1,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["kaito_10"],
+    "stats": {"dodge": 0.01}
+   },
+   {
+    "id": "kaito_12",
+    "name": "Vol à la tire",
+    "branch": 1,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["kaito_11"],
+    "stats": {"gold": 0.06}
+   },
+   {
+    "id": "kaito_13",
+    "name": "Drain d'ombre",
+    "branch": 1,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["kaito_12"],
+    "stats": {"lifesteal": 0.012}
+   },
+   {
+    "id": "kaito_20",
+    "name": "Acier trempé",
+    "branch": 2,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"unique_damage": 0.04}
+   },
+   {
+    "id": "kaito_21",
+    "name": "Lancer long",
+    "branch": 2,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["kaito_20"],
+    "stats": {},
+    "weapon": {
+     "mul": {"range": 1.03}
+    }
+   },
+   {
+    "id": "kaito_22",
+    "name": "Étoile large",
+    "branch": 2,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["kaito_21"],
+    "stats": {},
+    "weapon": {
+     "mul": {"radius": 1.08}
+    }
+   },
+   {
+    "id": "kaito_23",
+    "name": "Poison de fugu",
+    "branch": 2,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["kaito_22"],
+    "stats": {},
+    "weapon": {
+     "add": {"poison": 4.0}
+    }
+   },
+   {
+    "id": "kaito_ult",
+    "name": "Mille Ombres",
+    "branch": 1,
+    "tier": 4,
+    "maxRank": 1,
+    "cost": 10,
+    "requires": ["kaito_03", "kaito_13", "kaito_23"],
+    "requiresAny": true,
+    "stats": {"dodge": 0.08},
+    "weapon": {
+     "add": {"count": 2.0, "arc": 60.0}
+    }
+   }
+  ],
+  "weapon": {
+   "id": "u_kaito",
+   "name": "Shuriken Fantôme",
+   "type": "arme",
+   "pattern": "boomerang",
+   "model": "shuriken",
+   "description": "Des étoiles d'ombre qui vont et viennent.",
+   "base": {"damage": 11, "cooldown": 0.9, "range": 680, "speed": 1500, "radius": 34, "count": 2, "pierce": 99, "arc": 40},
+   "evolutions": [
+    {"name": "Étoile de fer", "color": "#5a6a8a"},
+    {
+     "name": "Étoile d'ombre",
+     "color": "#565e92",
+     "add": {"crit": 0.25}
+    },
+    {
+     "name": "Trois lunes",
+     "color": "#585299",
+     "add": {"count": 1.0},
+     "mul": {"range": 1.15}
+    },
+    {
+     "name": "Danse mortelle",
+     "color": "#654ca1",
+     "mul": {"cooldown": 0.65}
+    },
+    {
+     "name": "Éclipse",
+     "color": "#7845a9",
+     "add": {"count": 3.0, "arc": 140.0},
+     "mul": {"damage": 1.4}
+    }
+   ]
+  }
+ },
+ {
+  "id": "morgana",
+  "name": "Morgana",
+  "title": "la Nécromancienne",
+  "description": "Ses amis sont fidèles jusqu'après la mort.",
+  "hp": 90,
+  "speed": 380,
+  "armor": 0,
+  "head": "skullhood",
+  "unlock": {"type": "boss_kills", "value": 15},
+  "evolutions": [
+   {
+    "name": "Fossoyeuse",
+    "stats": {}
+   },
+   {
+    "name": "Nécromancienne",
+    "stats": {"unique_damage": 0.15}
+   },
+   {
+    "name": "Dame des tombes",
+    "stats": {"lifesteal": 0.02, "max_hp": 0.1}
+   },
+   {
+    "name": "Liche",
+    "stats": {"damage": 0.25, "duration": 0.2}
+   },
+   {
+    "name": "Impératrice des morts",
+    "stats": {"unique_damage": 0.4, "revive": 1}
+   }
+  ],
+  "skins": [
+   {
+    "id": "morgana_voile_funebre",
+    "name": "Voile funèbre",
+    "colors": ["#4a2f5f", "#2a1a35", "#8af0b0", "#e0ac7e"],
+    "feature": "none",
+    "unlock": null
+   },
+   {
+    "id": "morgana_veuve_noire",
+    "name": "Veuve noire",
+    "colors": ["#1f1f25", "#a02a3a", "#e0e0e0", "#e0ac7e"],
+    "feature": "mask",
+    "unlock": {"type": "hero_level", "value": 10, "target": "morgana"}
+   },
+   {
+    "id": "morgana_pretresse_d_os",
+    "name": "Prêtresse d'os",
+    "colors": ["#e8e0cc", "#6a5a4a", "#a03a3a", "#e0ac7e"],
+    "feature": "skull",
+    "unlock": {"type": "hero_kills", "value": 650, "target": "morgana"}
+   },
+   {
+    "id": "morgana_peste_verte",
+    "name": "Peste verte",
+    "colors": ["#3a5a2a", "#9ad03a", "#1f2f1a", "#e0ac7e"],
+    "feature": "plague",
+    "unlock": {"type": "hero_wave", "value": 11, "target": "morgana"}
+   },
+   {
+    "id": "morgana_fiancee_fantome",
+    "name": "Fiancée fantôme",
+    "colors": ["#e0e8f5", "#9ab0d0", "#ffffff", "#e0ac7e"],
+    "feature": "aura",
+    "unlock": {"type": "monster_kills", "value": 200, "target": "squelette"}
+   },
+   {
+    "id": "morgana_vaudou",
+    "name": "Vaudou",
+    "colors": ["#7a3a2a", "#3a8a6a", "#f0d04a", "#e0ac7e"],
+    "feature": "feather",
+    "unlock": {"type": "hero_evolution", "value": 3, "target": "morgana"}
+   },
+   {
+    "id": "morgana_lune_de_sang",
+    "name": "Lune de sang",
+    "colors": ["#6a1020", "#1a0508", "#ff5a5a", "#e0ac7e"],
+    "feature": "halo",
+    "unlock": {"type": "monster_kills", "value": 5, "target": "dragon_d_os"}
+   },
+   {
+    "id": "morgana_reine_corbeau",
+    "name": "Reine corbeau",
+    "colors": ["#20202a", "#5a4a7a", "#c0a0f0", "#e0ac7e"],
+    "feature": "wings",
+    "unlock": {"type": "accessories", "value": 10}
+   },
+   {
+    "id": "morgana_sarcophage",
+    "name": "Sarcophage",
+    "colors": ["#d0a84a", "#2a6a8a", "#f0e0b0", "#e0ac7e"],
+    "feature": "turban",
+    "unlock": {"type": "world_wave", "value": 20, "target": "cavernes"}
+   },
+   {
+    "id": "morgana_mort_incarnee",
+    "name": "Mort incarnée",
+    "colors": ["#101015", "#6affc8", "#e8e4d0", "#e0ac7e"],
+    "feature": "crown",
+    "unlock": {"type": "hero_level", "value": 100, "target": "morgana"}
+   }
+  ],
+  "branches": ["Légion", "Drain", "Malédiction"],
+  "tree": [
+   {
+    "id": "morgana_00",
+    "name": "Os durcis",
+    "branch": 0,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"unique_damage": 0.04}
+   },
+   {
+    "id": "morgana_01",
+    "name": "Marche forcée",
+    "branch": 0,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["morgana_00"],
+    "stats": {},
+    "weapon": {
+     "mul": {"speed": 1.03}
+    }
+   },
+   {
+    "id": "morgana_02",
+    "name": "Frénésie",
+    "branch": 0,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["morgana_01"],
+    "stats": {},
+    "weapon": {
+     "mul": {"cooldown": 0.96}
+    }
+   },
+   {
+    "id": "morgana_03",
+    "name": "Nouvelle recrue",
+    "branch": 0,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["morgana_02"],
+    "stats": {},
+    "weapon": {
+     "add": {"count": 0.34}
+    }
+   },
+   {
+    "id": "morgana_10",
+    "name": "Goût du sang",
+    "branch": 1,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"lifesteal": 0.002}
+   },
+   {
+    "id": "morgana_11",
+    "name": "Pacte vital",
+    "branch": 1,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["morgana_10"],
+    "stats": {"max_hp": 0.04}
+   },
+   {
+    "id": "morgana_12",
+    "name": "Siphon",
+    "branch": 1,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["morgana_11"],
+    "stats": {},
+    "weapon": {
+     "add": {"leech": 0.01}
+    }
+   },
+   {
+    "id": "morgana_13",
+    "name": "Non-vie",
+    "branch": 1,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["morgana_12"],
+    "stats": {"regen": 1}
+   },
+   {
+    "id": "morgana_20",
+    "name": "Affliction",
+    "branch": 2,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"damage": 0.02}
+   },
+   {
+    "id": "morgana_21",
+    "name": "Pourriture",
+    "branch": 2,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["morgana_20"],
+    "stats": {},
+    "weapon": {
+     "add": {"poison": 1.0}
+    }
+   },
+   {
+    "id": "morgana_22",
+    "name": "Terreur",
+    "branch": 2,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["morgana_21"],
+    "stats": {},
+    "weapon": {
+     "add": {"slow": 0.05}
+    }
+   },
+   {
+    "id": "morgana_23",
+    "name": "Sentence",
+    "branch": 2,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["morgana_22"],
+    "stats": {"boss_damage": 0.1}
+   },
+   {
+    "id": "morgana_ult",
+    "name": "Apocalypse",
+    "branch": 1,
+    "tier": 4,
+    "maxRank": 1,
+    "cost": 10,
+    "requires": ["morgana_03", "morgana_13", "morgana_23"],
+    "requiresAny": true,
+    "stats": {"unique_damage": 0.25},
+    "weapon": {
+     "add": {"count": 2.0}
+    }
+   }
+  ],
+  "weapon": {
+   "id": "u_morgana",
+   "name": "Légion d'Os",
+   "type": "sort",
+   "pattern": "summon",
+   "model": "skullstaff",
+   "description": "Relève des serviteurs squelettiques.",
+   "base": {"damage": 13, "cooldown": 0.75, "range": 1000, "speed": 430, "radius": 80, "count": 2},
+   "evolutions": [
+    {"name": "Serviteurs fragiles", "color": "#e8e4d0"},
+    {
+     "name": "Os renforcés",
+     "color": "#eef0c8",
+     "mul": {"damage": 1.4}
+    },
+    {
+     "name": "Garde funèbre",
+     "color": "#e9f7c0",
+     "add": {"count": 1.0, "leech": 0.04}
+    },
+    {
+     "name": "Contagion",
+     "color": "#ddffb7",
+     "add": {"poison": 8.0},
+     "mul": {"speed": 1.25}
+    },
+    {
+     "name": "Armée des Morts",
+     "color": "#c4ffa7",
+     "add": {"count": 3.0},
+     "mul": {"damage": 1.25}
+    }
+   ]
+  }
+ },
+ {
+  "id": "thorgar",
+  "name": "Thorgar",
+  "title": "le Porte-Foudre",
+  "description": "Il frappe d'abord, il tonne ensuite.",
+  "hp": 140,
+  "speed": 360,
+  "armor": 3,
+  "head": "viking",
+  "unlock": {"type": "hero_level", "value": 25, "target": "aldric"},
+  "evolutions": [
+   {
+    "name": "Forgeron",
+    "stats": {}
+   },
+   {
+    "name": "Guerrier",
+    "stats": {"max_hp": 0.15}
+   },
+   {
+    "name": "Berserker",
+    "stats": {"damage": 0.25, "lifesteal": 0.02}
+   },
+   {
+    "name": "Seigneur de guerre",
+    "stats": {"armor": 4, "area": 0.15}
+   },
+   {
+    "name": "Dieu du tonnerre",
+    "stats": {"damage": 0.35, "attack_speed": 0.2}
+   }
+  ],
+  "skins": [
+   {
+    "id": "thorgar_fourrures",
+    "name": "Fourrures",
+    "colors": ["#7a5a3a", "#c8c0b0", "#a03a2a", "#a87048"],
+    "feature": "beard",
+    "unlock": null
+   },
+   {
+    "id": "thorgar_ours_brun",
+    "name": "Ours brun",
+    "colors": ["#5a3a24", "#d0a070", "#f0e0c0", "#a87048"],
+    "feature": "ears",
+    "unlock": {"type": "hero_level", "value": 8, "target": "thorgar"}
+   },
+   {
+    "id": "thorgar_clan_bleu",
+    "name": "Clan bleu",
+    "colors": ["#2f5a9a", "#c0c8d0", "#f0d04a", "#a87048"],
+    "feature": "beard",
+    "unlock": {"type": "hero_kills", "value": 700, "target": "thorgar"}
+   },
+   {
+    "id": "thorgar_pirate",
+    "name": "Pirate",
+    "colors": ["#2a2a30", "#b03a3a", "#f0d890", "#a87048"],
+    "feature": "eyepatch",
+    "unlock": {"type": "hero_wave", "value": 12, "target": "thorgar"}
+   },
+   {
+    "id": "thorgar_gladiateur",
+    "name": "Gladiateur",
+    "colors": ["#b8863a", "#8a2a2a", "#f0e0a0", "#a87048"],
+    "feature": "plume",
+    "unlock": {"type": "monster_kills", "value": 210, "target": "meduse_electrique"}
+   },
+   {
+    "id": "thorgar_runique",
+    "name": "Runique",
+    "colors": ["#4a4f5a", "#4ad0ff", "#c0f0ff", "#a87048"],
+    "feature": "aura",
+    "unlock": {"type": "hero_evolution", "value": 3, "target": "thorgar"}
+   },
+   {
+    "id": "thorgar_pere_hiver",
+    "name": "Père hiver",
+    "colors": ["#b82a2a", "#ffffff", "#f0d04a", "#a87048"],
+    "feature": "beard",
+    "unlock": {"type": "monster_kills", "value": 5, "target": "kraken"}
+   },
+   {
+    "id": "thorgar_titan_de_fer",
+    "name": "Titan de fer",
+    "colors": ["#70757d", "#3a3d44", "#ff9a3a", "#a87048"],
+    "feature": "spikes",
+    "unlock": {"type": "weapon_level", "value": 40, "target": "trounoir"}
+   },
+   {
+    "id": "thorgar_jotunn",
+    "name": "Jötunn",
+    "colors": ["#8ac0e0", "#3a5a8a", "#ffffff", "#a87048"],
+    "feature": "horns",
+    "unlock": {"type": "ultra_resources", "value": 120}
+   },
+   {
+    "id": "thorgar_ragnarok",
+    "name": "Ragnarök",
+    "colors": ["#2a1a1a", "#ffdf3a", "#ff5a2a", "#a87048"],
+    "feature": "crown",
+    "unlock": {"type": "hero_level", "value": 100, "target": "thorgar"}
+   }
+  ],
+  "branches": ["Tonnerre", "Rage", "Montagne"],
+  "tree": [
+   {
+    "id": "thorgar_00",
+    "name": "Bras de titan",
+    "branch": 0,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"unique_damage": 0.04}
+   },
+   {
+    "id": "thorgar_01",
+    "name": "Rayon d'impact",
+    "branch": 0,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["thorgar_00"],
+    "stats": {},
+    "weapon": {
+     "mul": {"radius": 1.02}
+    }
+   },
+   {
+    "id": "thorgar_02",
+    "name": "Électrocution",
+    "branch": 0,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["thorgar_01"],
+    "stats": {},
+    "weapon": {
+     "add": {"stun": 0.06}
+    }
+   },
+   {
+    "id": "thorgar_03",
+    "name": "Arc conducteur",
+    "branch": 0,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["thorgar_02"],
+    "stats": {},
+    "weapon": {
+     "add": {"chain": 1.0}
+    }
+   },
+   {
+    "id": "thorgar_10",
+    "name": "Colère",
+    "branch": 1,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"damage": 0.02}
+   },
+   {
+    "id": "thorgar_11",
+    "name": "Fureur",
+    "branch": 1,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["thorgar_10"],
+    "stats": {"attack_speed": 0.02}
+   },
+   {
+    "id": "thorgar_12",
+    "name": "Soif de bataille",
+    "branch": 1,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["thorgar_11"],
+    "stats": {"lifesteal": 0.005}
+   },
+   {
+    "id": "thorgar_13",
+    "name": "Coup brutal",
+    "branch": 1,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["thorgar_12"],
+    "stats": {"crit_damage": 0.2, "crit_chance": 0.03}
+   },
+   {
+    "id": "thorgar_20",
+    "name": "Cuir épais",
+    "branch": 2,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"max_hp": 0.03}
+   },
+   {
+    "id": "thorgar_21",
+    "name": "Plaques forgées",
+    "branch": 2,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["thorgar_20"],
+    "stats": {"armor": 0.8}
+   },
+   {
+    "id": "thorgar_22",
+    "name": "Peau de ronce",
+    "branch": 2,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["thorgar_21"],
+    "stats": {"thorns": 5}
+   },
+   {
+    "id": "thorgar_23",
+    "name": "Inébranlable",
+    "branch": 2,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["thorgar_22"],
+    "stats": {"regen": 1.2}
+   },
+   {
+    "id": "thorgar_ult",
+    "name": "Jugement du Ciel",
+    "branch": 1,
+    "tier": 4,
+    "maxRank": 1,
+    "cost": 10,
+    "requires": ["thorgar_03", "thorgar_13", "thorgar_23"],
+    "requiresAny": true,
+    "stats": {"damage": 0.15},
+    "weapon": {
+     "add": {"count": 2.0},
+     "mul": {"radius": 1.2}
+    }
+   }
+  ],
+  "weapon": {
+   "id": "u_thorgar",
+   "name": "Marteau Tonnerre",
+   "type": "arme",
+   "pattern": "strike",
+   "model": "hammer",
+   "description": "Le ciel répond à chaque coup de marteau.",
+   "base": {"damage": 30, "cooldown": 1.4, "range": 650, "radius": 160, "duration": 0.3, "count": 1, "stun": 0.3},
+   "evolutions": [
+    {"name": "Marteau de forge", "color": "#ffe04a"},
+    {
+     "name": "Marteau grondant",
+     "color": "#f7ff3b",
+     "add": {"knockback": 120.0},
+     "mul": {"radius": 1.25}
+    },
+    {
+     "name": "Foudre jumelle",
+     "color": "#caff2b",
+     "add": {"count": 1.0}
+    },
+    {
+     "name": "Marteau conducteur",
+     "color": "#97ff1c",
+     "add": {"chain": 3.0},
+     "mul": {"damage": 1.2}
+    },
+    {
+     "name": "Mjöllnir",
+     "color": "#5dff0d",
+     "add": {"count": 1.0, "stun": 0.5},
+     "mul": {"damage": 1.6}
+    }
+   ]
+  }
+ },
+ {
+  "id": "zephyrine",
+  "name": "Zéphyrine",
+  "title": "la Danseuse de Vent",
+  "description": "Attrapez-la si vous pouvez. Vous ne pouvez pas.",
+  "hp": 85,
+  "speed": 500,
+  "armor": 0,
+  "head": "ribbon",
+  "unlock": {"type": "hero_wave", "value": 15, "target": "lyra"},
+  "evolutions": [
+   {
+    "name": "Apprentie",
+    "stats": {}
+   },
+   {
+    "name": "Danseuse",
+    "stats": {"move_speed": 0.08}
+   },
+   {
+    "name": "Voltigeuse",
+    "stats": {"dodge": 0.08, "attack_speed": 0.1}
+   },
+   {
+    "name": "Maîtresse des vents",
+    "stats": {"damage": 0.25, "area": 0.1}
+   },
+   {
+    "name": "Tempête incarnée",
+    "stats": {"move_speed": 0.12, "unique_damage": 0.3}
+   }
+  ],
+  "skins": [
+   {
+    "id": "zephyrine_soie_turquoise",
+    "name": "Soie turquoise",
+    "colors": ["#4ac0b0", "#f0f0e0", "#f0c04a", "#f5cfa8"],
+    "feature": "none",
+    "unlock": null
+   },
+   {
+    "id": "zephyrine_petales",
+    "name": "Pétales",
+    "colors": ["#f09ab8", "#ffffff", "#8ac04a", "#f5cfa8"],
+    "feature": "flower",
+    "unlock": {"type": "hero_level", "value": 9, "target": "zephyrine"}
+   },
+   {
+    "id": "zephyrine_nuee_d_orage",
+    "name": "Nuée d'orage",
+    "colors": ["#4a5068", "#8a90a8", "#ffe04a", "#f5cfa8"],
+    "feature": "aura",
+    "unlock": {"type": "hero_kills", "value": 750, "target": "zephyrine"}
+   },
+   {
+    "id": "zephyrine_colibri",
+    "name": "Colibri",
+    "colors": ["#2a9a6a", "#e03a6a", "#f0e04a", "#f5cfa8"],
+    "feature": "feather",
+    "unlock": {"type": "hero_wave", "value": 13, "target": "zephyrine"}
+   },
+   {
+    "id": "zephyrine_danseuse_etoile",
+    "name": "Danseuse étoile",
+    "colors": ["#f0e8f8", "#b0a0d0", "#ffffff", "#f5cfa8"],
+    "feature": "crown",
+    "unlock": {"type": "monster_kills", "value": 220, "target": "bidon_instable"}
+   },
+   {
+    "id": "zephyrine_sirocco",
+    "name": "Sirocco",
+    "colors": ["#e0a860", "#a04a2a", "#f0e0c0", "#f5cfa8"],
+    "feature": "turban",
+    "unlock": {"type": "hero_evolution", "value": 3, "target": "zephyrine"}
+   },
+   {
+    "id": "zephyrine_libellule",
+    "name": "Libellule",
+    "colors": ["#5ad0e0", "#3a6a8a", "#d0fff0", "#f5cfa8"],
+    "feature": "wings",
+    "unlock": {"type": "monster_kills", "value": 5, "target": "dragon_d_acier"}
+   },
+   {
+    "id": "zephyrine_carnaval",
+    "name": "Carnaval",
+    "colors": ["#d03a8a", "#3ad0c0", "#ffd03a", "#f5cfa8"],
+    "feature": "mask",
+    "unlock": {"type": "hero_boss_kills", "value": 20, "target": "zephyrine"}
+   },
+   {
+    "id": "zephyrine_papillon_de_nuit",
+    "name": "Papillon de nuit",
+    "colors": ["#5a4a7a", "#c0b0e0", "#f0e0a0", "#f5cfa8"],
+    "feature": "wings",
+    "unlock": {"type": "no_hit_waves", "value": 34}
+   },
+   {
+    "id": "zephyrine_ciel_d_aurore",
+    "name": "Ciel d'aurore",
+    "colors": ["#ffb0a0", "#8ad0ff", "#fff0d0", "#f5cfa8"],
+    "feature": "halo",
+    "unlock": {"type": "hero_level", "value": 100, "target": "zephyrine"}
+   }
+  ],
+  "branches": ["Danse", "Cyclone", "Courants"],
+  "tree": [
+   {
+    "id": "zephyrine_00",
+    "name": "Pointes",
+    "branch": 0,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"move_speed": 0.012}
+   },
+   {
+    "id": "zephyrine_01",
+    "name": "Pirouette",
+    "branch": 0,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["zephyrine_00"],
+    "stats": {"dodge": 0.01}
+   },
+   {
+    "id": "zephyrine_02",
+    "name": "Élan",
+    "branch": 0,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["zephyrine_01"],
+    "stats": {"attack_speed": 0.03}
+   },
+   {
+    "id": "zephyrine_03",
+    "name": "Grâce",
+    "branch": 0,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["zephyrine_02"],
+    "stats": {"dodge": 0.03, "move_speed": 0.03}
+   },
+   {
+    "id": "zephyrine_10",
+    "name": "Lames fines",
+    "branch": 1,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"unique_damage": 0.04}
+   },
+   {
+    "id": "zephyrine_11",
+    "name": "Spirale",
+    "branch": 1,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["zephyrine_10"],
+    "stats": {},
+    "weapon": {
+     "mul": {"speed": 1.03}
+    }
+   },
+   {
+    "id": "zephyrine_12",
+    "name": "Rafale",
+    "branch": 1,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["zephyrine_11"],
+    "stats": {},
+    "weapon": {
+     "mul": {"range": 1.05}
+    }
+   },
+   {
+    "id": "zephyrine_13",
+    "name": "Mur de vent",
+    "branch": 1,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["zephyrine_12"],
+    "stats": {},
+    "weapon": {
+     "add": {"knockback": 60.0},
+     "mul": {"radius": 1.08}
+    }
+   },
+   {
+    "id": "zephyrine_20",
+    "name": "Souffle",
+    "branch": 2,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"regen": 0.2}
+   },
+   {
+    "id": "zephyrine_21",
+    "name": "Brise porteuse",
+    "branch": 2,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["zephyrine_20"],
+    "stats": {"pickup": 0.1}
+   },
+   {
+    "id": "zephyrine_22",
+    "name": "Turbulence",
+    "branch": 2,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["zephyrine_21"],
+    "stats": {"area": 0.04}
+   },
+   {
+    "id": "zephyrine_23",
+    "name": "Pression",
+    "branch": 2,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["zephyrine_22"],
+    "stats": {"crit_chance": 0.05}
+   },
+   {
+    "id": "zephyrine_ult",
+    "name": "Ouragan Parfait",
+    "branch": 1,
+    "tier": 4,
+    "maxRank": 1,
+    "cost": 10,
+    "requires": ["zephyrine_03", "zephyrine_13", "zephyrine_23"],
+    "requiresAny": true,
+    "stats": {"move_speed": 0.1},
+    "weapon": {
+     "add": {"count": 3.0}
+    }
+   }
+  ],
+  "weapon": {
+   "id": "u_zephyrine",
+   "name": "Lames de Vent",
+   "type": "sort",
+   "pattern": "orbit",
+   "model": "fan",
+   "description": "Un cyclone de lames protège la danseuse.",
+   "base": {"damage": 11, "cooldown": 0.4, "range": 210, "speed": 4.2, "radius": 46, "count": 3},
+   "evolutions": [
+    {"name": "Brise", "color": "#c8fff0"},
+    {
+     "name": "Bourrasque",
+     "color": "#b9fffb",
+     "add": {"knockback": 90.0},
+     "mul": {"speed": 1.15}
+    },
+    {
+     "name": "Alizé tranchant",
+     "color": "#a9f2ff",
+     "add": {"count": 1.0},
+     "mul": {"range": 1.2}
+    },
+    {
+     "name": "Tempête",
+     "color": "#9adbff",
+     "add": {"slow": 0.25},
+     "mul": {"damage": 1.5}
+    },
+    {
+     "name": "Œil du Cyclone",
+     "color": "#8bbdff",
+     "add": {"count": 3.0, "crit": 0.2},
+     "mul": {"range": 1.3}
+    }
+   ]
+  }
+ },
+ {
+  "id": "gizmo",
+  "name": "Gizmo",
+  "title": "l'Ingénieur",
+  "description": "Si ça ne marche pas, ajoutez une tourelle.",
+  "hp": 100,
+  "speed": 390,
+  "armor": 1,
+  "head": "goggles",
+  "unlock": {"type": "gold_earned", "value": 15000},
+  "evolutions": [
+   {
+    "name": "Bricoleur",
+    "stats": {}
+   },
+   {
+    "name": "Mécano",
+    "stats": {"gold": 0.15, "armor": 2}
+   },
+   {
+    "name": "Inventeur",
+    "stats": {"attack_speed": 0.15}
+   },
+   {
+    "name": "Génie",
+    "stats": {"duration": 0.25, "damage": 0.2}
+   },
+   {
+    "name": "Technomancien",
+    "stats": {"projectiles": 1, "unique_damage": 0.3}
+   }
+  ],
+  "skins": [
+   {
+    "id": "gizmo_salopette",
+    "name": "Salopette",
+    "colors": ["#c87a3a", "#4a6a9a", "#f0d04a", "#ffd9b5"],
+    "feature": "none",
+    "unlock": null
+   },
+   {
+    "id": "gizmo_pompier",
+    "name": "Pompier",
+    "colors": ["#c02a2a", "#f0d04a", "#2a2a2a", "#ffd9b5"],
+    "feature": "helmet",
+    "unlock": {"type": "hero_level", "value": 10, "target": "gizmo"}
+   },
+   {
+    "id": "gizmo_steampunk",
+    "name": "Steampunk",
+    "colors": ["#8a5a3a", "#c8a04a", "#3a2a20", "#ffd9b5"],
+    "feature": "monocle",
+    "unlock": {"type": "hero_kills", "value": 800, "target": "gizmo"}
+   },
+   {
+    "id": "gizmo_laboratoire",
+    "name": "Laboratoire",
+    "colors": ["#f0f0f0", "#5ab0a0", "#3a3a4a", "#ffd9b5"],
+    "feature": "goggles",
+    "unlock": {"type": "hero_wave", "value": 10, "target": "gizmo"}
+   },
+   {
+    "id": "gizmo_chantier",
+    "name": "Chantier",
+    "colors": ["#f0b02a", "#3a3a40", "#ffffff", "#ffd9b5"],
+    "feature": "helmet",
+    "unlock": {"type": "monster_kills", "value": 230, "target": "scarabee_gemme"}
+   },
+   {
+    "id": "gizmo_robot",
+    "name": "Robot",
+    "colors": ["#9aa4ae", "#3a4a5a", "#3affc0", "#ffd9b5"],
+    "feature": "antenna",
+    "unlock": {"type": "hero_evolution", "value": 3, "target": "gizmo"}
+   },
+   {
+    "id": "gizmo_cosmonaute",
+    "name": "Cosmonaute",
+    "colors": ["#f0f4f8", "#e06a2a", "#5a90d0", "#ffd9b5"],
+    "feature": "helmet",
+    "unlock": {"type": "monster_kills", "value": 5, "target": "le_contemplateur"}
+   },
+   {
+    "id": "gizmo_pilote",
+    "name": "Pilote",
+    "colors": ["#5a6a4a", "#a07a4a", "#f0e0c0", "#ffd9b5"],
+    "feature": "goggles",
+    "unlock": {"type": "accessories", "value": 13}
+   },
+   {
+    "id": "gizmo_cyber",
+    "name": "Cyber",
+    "colors": ["#1f1f30", "#3af0c0", "#f03a8a", "#ffd9b5"],
+    "feature": "aura",
+    "unlock": {"type": "hero_wave", "value": 33, "target": "gizmo"}
+   },
+   {
+    "id": "gizmo_prototype_d_or",
+    "name": "Prototype d'or",
+    "colors": ["#f0cf5a", "#a07020", "#3affff", "#ffd9b5"],
+    "feature": "crown",
+    "unlock": {"type": "hero_level", "value": 100, "target": "gizmo"}
+   }
+  ],
+  "branches": ["Arsenal", "Atelier", "Blindage"],
+  "tree": [
+   {
+    "id": "gizmo_00",
+    "name": "Calibre",
+    "branch": 0,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"unique_damage": 0.04}
+   },
+   {
+    "id": "gizmo_01",
+    "name": "Cadence",
+    "branch": 0,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["gizmo_00"],
+    "stats": {},
+    "weapon": {
+     "mul": {"cooldown": 0.985}
+    }
+   },
+   {
+    "id": "gizmo_02",
+    "name": "Munitions perforantes",
+    "branch": 0,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["gizmo_01"],
+    "stats": {},
+    "weapon": {
+     "add": {"pierce": 0.4}
+    }
+   },
+   {
+    "id": "gizmo_03",
+    "name": "Obus",
+    "branch": 0,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["gizmo_02"],
+    "stats": {},
+    "weapon": {
+     "add": {"splash": 35.0}
+    }
+   },
+   {
+    "id": "gizmo_10",
+    "name": "Batterie longue",
+    "branch": 1,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {},
+    "weapon": {
+     "mul": {"duration": 1.03}
+    }
+   },
+   {
+    "id": "gizmo_11",
+    "name": "Portée accrue",
+    "branch": 1,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["gizmo_10"],
+    "stats": {},
+    "weapon": {
+     "mul": {"range": 1.025}
+    }
+   },
+   {
+    "id": "gizmo_12",
+    "name": "Récupération",
+    "branch": 1,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["gizmo_11"],
+    "stats": {"gold": 0.08}
+   },
+   {
+    "id": "gizmo_13",
+    "name": "Tourelle bonus",
+    "branch": 1,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["gizmo_12"],
+    "stats": {},
+    "weapon": {
+     "add": {"count": 0.34}
+    }
+   },
+   {
+    "id": "gizmo_20",
+    "name": "Tôle soudée",
+    "branch": 2,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"armor": 0.5}
+   },
+   {
+    "id": "gizmo_21",
+    "name": "Exosquelette",
+    "branch": 2,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["gizmo_20"],
+    "stats": {"max_hp": 0.03}
+   },
+   {
+    "id": "gizmo_22",
+    "name": "Bottes à réaction",
+    "branch": 2,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["gizmo_21"],
+    "stats": {"move_speed": 0.03}
+   },
+   {
+    "id": "gizmo_23",
+    "name": "Nanorobots",
+    "branch": 2,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["gizmo_22"],
+    "stats": {"regen": 1.2}
+   },
+   {
+    "id": "gizmo_ult",
+    "name": "Usine Mobile",
+    "branch": 1,
+    "tier": 4,
+    "maxRank": 1,
+    "cost": 10,
+    "requires": ["gizmo_03", "gizmo_13", "gizmo_23"],
+    "requiresAny": true,
+    "stats": {"attack_speed": 0.15},
+    "weapon": {
+     "add": {"count": 2.0}
+    }
+   }
+  ],
+  "weapon": {
+   "id": "u_gizmo",
+   "name": "Tourelle Bricolée",
+   "type": "arme",
+   "pattern": "turret",
+   "model": "wrench",
+   "description": "Déploie des tourelles automatiques.",
+   "base": {"damage": 9, "cooldown": 0.45, "range": 750, "speed": 1500, "radius": 20, "duration": 10, "count": 1},
+   "evolutions": [
+    {"name": "Tourelle de fortune", "color": "#f0a03a"},
+    {
+     "name": "Double déploiement",
+     "color": "#f8c92d",
+     "add": {"count": 1.0}
+    },
+    {
+     "name": "Canons calibrés",
+     "color": "#fffb1f",
+     "add": {"pierce": 1.0},
+     "mul": {"damage": 1.4}
+    },
+    {
+     "name": "Surchauffe",
+     "color": "#d1ff10",
+     "add": {"burn": 5.0},
+     "mul": {"cooldown": 0.7}
+    },
+    {
+     "name": "Forteresse Automatique",
+     "color": "#99ff00",
+     "add": {"count": 1.0, "splash": 100.0},
+     "mul": {"duration": 1.5}
+    }
+   ]
+  }
+ },
+ {
+  "id": "astra",
+  "name": "Astra",
+  "title": "l'Enfant des Étoiles",
+  "description": "Tombée du ciel, elle compte bien y remonter.",
+  "hp": 90,
+  "speed": 410,
+  "armor": 0,
+  "head": "star",
+  "unlock": {"type": "worlds_unlocked", "value": 7},
+  "evolutions": [
+   {
+    "name": "Étincelle",
+    "stats": {}
+   },
+   {
+    "name": "Comète",
+    "stats": {"attack_speed": 0.1, "move_speed": 0.05}
+   },
+   {
+    "name": "Constellation",
+    "stats": {"crit_chance": 0.1, "damage": 0.15}
+   },
+   {
+    "name": "Nébuleuse",
+    "stats": {"area": 0.2, "regen": 2}
+   },
+   {
+    "name": "Galaxie",
+    "stats": {"damage": 0.45, "revive": 1}
+   }
+  ],
+  "skins": [
+   {
+    "id": "astra_toge_stellaire",
+    "name": "Toge stellaire",
+    "colors": ["#5a4ad0", "#2a2060", "#fff0a0", "#e0ac7e"],
+    "feature": "none",
+    "unlock": null
+   },
+   {
+    "id": "astra_aube_doree",
+    "name": "Aube dorée",
+    "colors": ["#f0d080", "#e08a4a", "#ffffff", "#e0ac7e"],
+    "feature": "halo",
+    "unlock": {"type": "hero_level", "value": 8, "target": "astra"}
+   },
+   {
+    "id": "astra_pleine_lune",
+    "name": "Pleine lune",
+    "colors": ["#d8dce8", "#6a70a0", "#ffffff", "#e0ac7e"],
+    "feature": "crown",
+    "unlock": {"type": "hero_kills", "value": 850, "target": "astra"}
+   },
+   {
+    "id": "astra_comete_verte",
+    "name": "Comète verte",
+    "colors": ["#3ad08a", "#1a4a3a", "#e0ffe0", "#e0ac7e"],
+    "feature": "aura",
+    "unlock": {"type": "hero_wave", "value": 11, "target": "astra"}
+   },
+   {
+    "id": "astra_eclipse_solaire",
+    "name": "Éclipse solaire",
+    "colors": ["#1a1015", "#f0a02a", "#fff0c0", "#e0ac7e"],
+    "feature": "halo",
+    "unlock": {"type": "monster_kills", "value": 240, "target": "oeil_cosmique"}
+   },
+   {
+    "id": "astra_saturne",
+    "name": "Saturne",
+    "colors": ["#d0a070", "#8a5a4a", "#f0e0b0", "#e0ac7e"],
+    "feature": "ring",
+    "unlock": {"type": "hero_evolution", "value": 3, "target": "astra"}
+   },
+   {
+    "id": "astra_nebuleuse_rose",
+    "name": "Nébuleuse rose",
+    "colors": ["#d05ab0", "#5a2a8a", "#a0e0ff", "#e0ac7e"],
+    "feature": "aura",
+    "unlock": {"type": "monster_kills", "value": 5, "target": "titan_stellaire"}
+   },
+   {
+    "id": "astra_astronaute_perdue",
+    "name": "Astronaute perdue",
+    "colors": ["#f0f0f4", "#4a80d0", "#f03a4a", "#e0ac7e"],
+    "feature": "helmet",
+    "unlock": {"type": "weapon_level", "value": 40, "target": "pistolet"}
+   },
+   {
+    "id": "astra_vide",
+    "name": "Vide",
+    "colors": ["#08080f", "#4a2a8a", "#d08aff", "#e0ac7e"],
+    "feature": "horns",
+    "unlock": {"type": "world_wave", "value": 20, "target": "toundra"}
+   },
+   {
+    "id": "astra_big_bang",
+    "name": "Big Bang",
+    "colors": ["#ffffff", "#ffd0f0", "#b0f0ff", "#e0ac7e"],
+    "feature": "wings",
+    "unlock": {"type": "hero_level", "value": 100, "target": "astra"}
+   }
+  ],
+  "branches": ["Lumière", "Orbite", "Cosmos"],
+  "tree": [
+   {
+    "id": "astra_00",
+    "name": "Clarté",
+    "branch": 0,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"unique_damage": 0.04}
+   },
+   {
+    "id": "astra_01",
+    "name": "Lentille",
+    "branch": 0,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["astra_00"],
+    "stats": {},
+    "weapon": {
+     "mul": {"radius": 1.03}
+    }
+   },
+   {
+    "id": "astra_02",
+    "name": "Concentration",
+    "branch": 0,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["astra_01"],
+    "stats": {"crit_chance": 0.02}
+   },
+   {
+    "id": "astra_03",
+    "name": "Surexposition",
+    "branch": 0,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["astra_02"],
+    "stats": {},
+    "weapon": {
+     "add": {"burn": 6.0}
+    }
+   },
+   {
+    "id": "astra_10",
+    "name": "Révolution",
+    "branch": 1,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"attack_speed": 0.02}
+   },
+   {
+    "id": "astra_11",
+    "name": "Lointain",
+    "branch": 1,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["astra_10"],
+    "stats": {},
+    "weapon": {
+     "mul": {"range": 1.03}
+    }
+   },
+   {
+    "id": "astra_12",
+    "name": "Alignement",
+    "branch": 1,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["astra_11"],
+    "stats": {"crit_damage": 0.08}
+   },
+   {
+    "id": "astra_13",
+    "name": "Satellite",
+    "branch": 1,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["astra_12"],
+    "stats": {"projectiles": 0.34}
+   },
+   {
+    "id": "astra_20",
+    "name": "Poussière vitale",
+    "branch": 2,
+    "tier": 0,
+    "maxRank": 10,
+    "cost": 1,
+    "requires": [],
+    "stats": {"max_hp": 0.03}
+   },
+   {
+    "id": "astra_21",
+    "name": "Attraction",
+    "branch": 2,
+    "tier": 1,
+    "maxRank": 8,
+    "cost": 1,
+    "requires": ["astra_20"],
+    "stats": {"pickup": 0.1}
+   },
+   {
+    "id": "astra_22",
+    "name": "Savoir ancien",
+    "branch": 2,
+    "tier": 2,
+    "maxRank": 5,
+    "cost": 2,
+    "requires": ["astra_21"],
+    "stats": {"xp": 0.04}
+   },
+   {
+    "id": "astra_23",
+    "name": "Apesanteur",
+    "branch": 2,
+    "tier": 3,
+    "maxRank": 3,
+    "cost": 3,
+    "requires": ["astra_22"],
+    "stats": {"dodge": 0.03, "move_speed": 0.03}
+   },
+   {
+    "id": "astra_ult",
+    "name": "Alignement Parfait",
+    "branch": 1,
+    "tier": 4,
+    "maxRank": 1,
+    "cost": 10,
+    "requires": ["astra_03", "astra_13", "astra_23"],
+    "requiresAny": true,
+    "stats": {"damage": 0.2},
+    "weapon": {
+     "add": {"count": 2.0, "arc": 20.0}
+    }
+   }
+  ],
+  "weapon": {
+   "id": "u_astra",
+   "name": "Rayon Céleste",
+   "type": "sort",
+   "pattern": "beam",
+   "model": "starstaff",
+   "description": "La lumière des étoiles, concentrée en un trait.",
+   "base": {"damage": 19, "cooldown": 0.95, "range": 1050, "radius": 42, "count": 1},
+   "evolutions": [
+    {"name": "Lueur", "color": "#fff6b0"},
+    {
+     "name": "Aube",
+     "color": "#f6ffa1",
+     "mul": {"radius": 1.4, "damage": 1.15}
+    },
+    {
+     "name": "Zénith",
+     "color": "#ddff91",
+     "add": {"count": 1.0, "arc": 30.0}
+    },
+    {
+     "name": "Crépuscule",
+     "color": "#bfff82",
+     "add": {"burn": 10.0, "crit": 0.15}
+    },
+    {
+     "name": "Big Bang",
+     "color": "#99ff73",
+     "add": {"count": 3.0, "arc": 330.0},
+     "mul": {"damage": 1.4}
+    }
+   ]
+  }
+ }
+]
